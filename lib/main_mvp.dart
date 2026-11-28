@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:mobile_app_project/BrainyBee/habits/data/local_habit_repository.dart';
+import 'package:mobile_app_project/BrainyBee/hub/tasks_routes.dart';
 import 'package:mobile_app_project/BrainyBee/studies/data/local_studies_resposiotry.dart';
 
 import 'package:mobile_app_project/BrainyBee/timer/data/local_timer_repository.dart';
-import 'package:mobile_app_project/app/app_router.dart';
 import 'package:mobile_app_project/app/demo_data.dart';
-import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/core/theme/bee_colors.dart';
 
-/// The MVP entry point. Run it with:
+
+/// LOCAL TEST ENTRY POINT (not part of the feature, not meant to be merged).
+/// Run it with:
 ///
-///   flutter run -t lib/main_mvp.dart
+///   flutter run -t lib/dev/main_mvp.dart
 ///
 /// There is NO backend and NO Firebase here: the data lives on the device.
 ///
@@ -33,17 +36,22 @@ Future<void> main() async {
     );
   }
 
-  final router = createAppRouter(
-    habitRepository: habitRepository,
-    studiesRepository: studiesRepository,
-    timerRepository: timerRepository,
+  final router = GoRouter(
+    // The hub is the first screen: it has no bottom bar. The team's Home page
+    // will provide the navigation bar around it.
+    initialLocation: TasksRoutes.hub,
+    routes: tasksFeatureRoutes(
+      habitRepository: habitRepository,
+      studiesRepository: studiesRepository,
+      timerRepository: timerRepository,
+    ),
   );
 
-  runApp(BrainyBeeApp(router: router));
+  runApp(_DevApp(router: router));
 }
 
-class BrainyBeeApp extends StatelessWidget {
-  const BrainyBeeApp({super.key, required this.router});
+class _DevApp extends StatelessWidget {
+  const _DevApp({required this.router});
 
   final RouterConfig<Object> router;
 
@@ -55,8 +63,8 @@ class BrainyBeeApp extends StatelessWidget {
       routerConfig: router,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.canyon),
-        scaffoldBackgroundColor: AppColors.background,
+        colorScheme: ColorScheme.fromSeed(seedColor: BeeColors.amber),
+        scaffoldBackgroundColor: BeeColors.skyBackground,
       ),
     );
   }

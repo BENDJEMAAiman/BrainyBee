@@ -5,10 +5,9 @@ import 'package:mobile_app_project/BrainyBee/habits/business_logic/habit_cubit.d
 import 'package:mobile_app_project/BrainyBee/habits/business_logic/habit_state.dart';
 import 'package:mobile_app_project/BrainyBee/habits/data/habit_repository.dart';
 import 'package:mobile_app_project/BrainyBee/habits/presentation/habits_screen.dart';
-import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/core/theme/bee_colors.dart';
 
-/// The Habits page, fully working. Use THIS widget wherever the page appears
-/// (later, in the router).
+/// The Habits page, fully working. Use THIS widget wherever the page appears.
 ///
 /// It creates the [HabitCubit], gives it the [repository], and connects the
 /// Cubit's state to the plain [HabitsScreen].
@@ -70,32 +69,29 @@ class _HabitsViewState extends State<_HabitsView> with WidgetsBindingObserver {
         switch (state.status) {
           case HabitStatus.loading:
             return const Scaffold(
-              backgroundColor: AppColors.background,
+              backgroundColor: BeeColors.pageBackground,
               body: Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+                child: CircularProgressIndicator(color: BeeColors.amber),
               ),
             );
 
           case HabitStatus.failure:
             return Scaffold(
-              backgroundColor: AppColors.background,
+              backgroundColor: BeeColors.pageBackground,
               body: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
                       'Could not load your habits.',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: AppColors.textPrimary,
-                      ),
+                      style: TextStyle(fontSize: 16, color: BeeColors.ink),
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: cubit.start,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.onPrimary,
+                        backgroundColor: BeeColors.amber,
+                        foregroundColor: BeeColors.ink,
                         elevation: 0,
                       ),
                       child: const Text('Try again'),
@@ -111,7 +107,6 @@ class _HabitsViewState extends State<_HabitsView> with WidgetsBindingObserver {
               today: state.today,
               onDayToggled: (habit, day, done) =>
                   cubit.toggleDay(habit.id, day, done),
-              onNewCycle: (habit) => cubit.startNewCycle(habit.id),
               onAddHabit: cubit.addHabit,
               onEditHabit: (habit, name, iconKey) =>
                   cubit.editHabit(habit.id, name, iconKey),
