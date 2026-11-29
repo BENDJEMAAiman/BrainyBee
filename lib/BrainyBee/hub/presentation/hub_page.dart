@@ -6,7 +6,7 @@ import 'package:mobile_app_project/BrainyBee/hub/business_logic/hub_cubit.dart';
 import 'package:mobile_app_project/BrainyBee/hub/business_logic/hub_state.dart';
 import 'package:mobile_app_project/BrainyBee/hub/presentation/hub_screen.dart';
 import 'package:mobile_app_project/BrainyBee/studies/data/studies_respository.dart';
-
+import 'package:mobile_app_project/BrainyBee/timer/data/timer_repository.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 class HubPage extends StatelessWidget {
@@ -14,6 +14,7 @@ class HubPage extends StatelessWidget {
     super.key,
     required this.habitRepository,
     required this.studiesRepository,
+    required this.timerRepository,
     required this.onOpenHabits,
     required this.onOpenStudies,
     required this.onStartFocus,
@@ -21,6 +22,8 @@ class HubPage extends StatelessWidget {
 
   final HabitRepository habitRepository;
   final StudiesRepository studiesRepository;
+  final TimerRepository timerRepository;
+
   final VoidCallback onOpenHabits;
   final VoidCallback onOpenStudies;
   final VoidCallback onStartFocus;
@@ -31,6 +34,7 @@ class HubPage extends StatelessWidget {
       create: (_) => HubCubit(
         habitRepository: habitRepository,
         studiesRepository: studiesRepository,
+        timerRepository: timerRepository,
       )..start(),
       child: _HubView(
         onOpenHabits: onOpenHabits,
@@ -86,37 +90,9 @@ class _HubViewState extends State<_HubView> with WidgetsBindingObserver {
           case HubStatus.loading:
             return Scaffold(
               backgroundColor: AppColors.background,
-              body: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 76,
-                      height: 76,
-                      decoration: BoxDecoration(
-                        color: AppColors.buttercreamSoft,
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Text(
-                        '🐝',
-                        style: TextStyle(fontSize: 42),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    const CircularProgressIndicator(
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'Getting your day ready...',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
+              body: const Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.primary,
                 ),
               ),
             );
@@ -130,21 +106,12 @@ class _HubViewState extends State<_HubView> with WidgetsBindingObserver {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        width: 76,
-                        height: 76,
-                        decoration: BoxDecoration(
-                          color: AppColors.buttercreamSoft,
-                          borderRadius: BorderRadius.circular(25),
-                        ),
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.cloud_off_rounded,
-                          size: 36,
-                          color: AppColors.textPrimary,
-                        ),
+                      const Icon(
+                        Icons.cloud_off_rounded,
+                        size: 42,
+                        color: AppColors.textSecondary,
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 14),
                       const Text(
                         'Could not load your day.',
                         textAlign: TextAlign.center,
@@ -167,22 +134,7 @@ class _HubViewState extends State<_HubView> with WidgetsBindingObserver {
                       ElevatedButton.icon(
                         onPressed: cubit.start,
                         icon: const Icon(Icons.refresh_rounded),
-                        label: const Text(
-                          'Try again',
-                          style: TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.onPrimary,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 13,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
+                        label: const Text('Try again'),
                       ),
                     ],
                   ),
@@ -193,8 +145,8 @@ class _HubViewState extends State<_HubView> with WidgetsBindingObserver {
           case HubStatus.ready:
             return HubScreen(
               summary: state.summary,
-              updates: state.updates,
               stats: state.stats,
+              sessions: state.sessions,
               now: state.now,
               onOpenHabits: widget.onOpenHabits,
               onOpenStudies: widget.onOpenStudies,
