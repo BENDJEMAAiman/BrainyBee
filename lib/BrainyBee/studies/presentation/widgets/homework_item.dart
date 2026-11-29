@@ -3,12 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:mobile_app_project/BrainyBee/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/homework_date_text.dart';
 import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/subject_color.dart';
-import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/studies_design.dart';
 
-/// One homework row: a done circle, the title, the subject and due date, and
-/// a timer button.
-///
-/// It owns no data. It reports what the user did through the callbacks.
 class HomeworkItem extends StatelessWidget {
   const HomeworkItem({
     super.key,
@@ -22,54 +18,34 @@ class HomeworkItem extends StatelessWidget {
   final Homework homework;
   final DateTime today;
 
-  /// The user tapped the round circle (done <-> not done).
   final VoidCallback onToggleDone;
-
-  /// The user tapped the row itself (the screen opens the edit form).
   final VoidCallback onTap;
-
-  /// The user tapped the timer button.
   final VoidCallback onStartTimer;
 
   @override
   Widget build(BuildContext context) {
     final status = homework.statusOn(today);
 
-    final isDone =
-        status == HomeworkStatus.doneToday ||
+    final isDone = status == HomeworkStatus.doneToday ||
         status == HomeworkStatus.archived;
 
     final isMissed = status == HomeworkStatus.missed;
 
-    final isDueToday =
-        status == HomeworkStatus.todo &&
-        homework.daysUntilDue(today) == 0;
-
-    final Color dueColor;
-
-    if (isMissed) {
-      dueColor = AppColors.missedText;
-    } else if (isDueToday) {
-      dueColor = AppColors.textPrimary;
-    } else {
-      dueColor = AppColors.textSecondary;
-    }
-
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(10),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(
           children: [
-            _CheckCircle(
+            _CompletionCircle(
               isDone: isDone,
-              label: isDone
-                  ? 'Mark ${homework.title} as not done'
-                  : 'Mark ${homework.title} as done',
               onTap: onToggleDone,
+              title: homework.title,
             ),
+
             const SizedBox(width: 4),
+
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,19 +55,18 @@ class HomeworkItem extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: isDone
-                          ? AppColors.textSecondary
-                          : AppColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: StudiesDesign.text,
                       decoration:
                           isDone ? TextDecoration.lineThrough : null,
+                      decorationColor: StudiesDesign.secondary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
+                    spacing: 7,
+                    runSpacing: 3,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       if (homework.subject.isNotEmpty)
@@ -99,11 +74,13 @@ class HomeworkItem extends StatelessWidget {
                       Text(
                         HomeworkDateText.dueLabel(homework, today),
                         style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: (isMissed || isDueToday)
+                          fontSize: 11,
+                          fontWeight: isMissed
                               ? FontWeight.w700
                               : FontWeight.w500,
-                          color: dueColor,
+                          color: isMissed
+                              ? StudiesDesign.red
+                              : StudiesDesign.text,
                         ),
                       ),
                     ],
@@ -111,10 +88,11 @@ class HomeworkItem extends StatelessWidget {
                 ],
               ),
             ),
-            if (!isDone) ...[
-              const SizedBox(width: 8),
+
+            const SizedBox(width: 8),
+
+            if (!isDone)
               _TimerButton(onPressed: onStartTimer),
-            ],
           ],
         ),
       ),
@@ -122,50 +100,50 @@ class HomeworkItem extends StatelessWidget {
   }
 }
 
-/// The round "done" control on the left. The tap area is 44 x 44 so it is
-/// easy to hit with a thumb, even though the circle itself is smaller.
-class _CheckCircle extends StatelessWidget {
-  const _CheckCircle({
+class _CompletionCircle extends StatelessWidget {
+  const _CompletionCircle({
     required this.isDone,
-    required this.label,
     required this.onTap,
+    required this.title,
   });
 
   final bool isDone;
-  final String label;
   final VoidCallback onTap;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       checked: isDone,
-      label: label,
+      label: isDone ? 'Mark $title as not done' : 'Mark $title as done',
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 38,
+          height: 42,
           child: Center(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
-              width: 26,
-              height: 26,
+              width: 22,
+              height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDone ? AppColors.done : Colors.transparent,
+                color: isDone ? StudiesDesign.green : Colors.transparent,
                 border: Border.all(
-                  color: isDone ? AppColors.done : AppColors.border,
-                  width: 2,
+                  color: isDone
+                      ? StudiesDesign.green
+                      : const Color(0xFFDADADA),
+                  width: 1.7,
                 ),
               ),
               child: isDone
                   ? const Icon(
                       Icons.check_rounded,
-                      size: 17,
-                      color: AppColors.onDone,
+                      size: 15,
+                      color: Colors.white,
                     )
                   : null,
             ),
@@ -176,11 +154,8 @@ class _CheckCircle extends StatelessWidget {
   }
 }
 
-/// The small colored subject label, e.g. "Math".
 class _SubjectTag extends StatelessWidget {
-  const _SubjectTag({
-    required this.subject,
-  });
+  const _SubjectTag({required this.subject});
 
   final String subject;
 
@@ -188,8 +163,8 @@ class _SubjectTag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 3,
+        horizontal: 7,
+        vertical: 2,
       ),
       decoration: BoxDecoration(
         color: SubjectColors.of(subject),
@@ -198,20 +173,17 @@ class _SubjectTag extends StatelessWidget {
       child: Text(
         subject,
         style: const TextStyle(
-          fontSize: 11.5,
-          fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          color: StudiesDesign.text,
         ),
       ),
     );
   }
 }
 
-/// The round timer button on the right.
 class _TimerButton extends StatelessWidget {
-  const _TimerButton({
-    required this.onPressed,
-  });
+  const _TimerButton({required this.onPressed});
 
   final VoidCallback onPressed;
 
@@ -223,16 +195,16 @@ class _TimerButton extends StatelessWidget {
         customBorder: const CircleBorder(),
         onTap: onPressed,
         child: Container(
-          width: 40,
-          height: 40,
+          width: 36,
+          height: 36,
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.buttercreamSoft,
+            color: StudiesDesign.yellowSoft,
           ),
           child: const Icon(
             Icons.timer_outlined,
-            size: 22,
-            color: AppColors.textPrimary,
+            size: 20,
+            color: StudiesDesign.text,
           ),
         ),
       ),

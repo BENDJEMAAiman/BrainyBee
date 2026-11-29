@@ -2,13 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:mobile_app_project/BrainyBee/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/homework_item.dart';
-import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/studies_design.dart';
 
-/// The whole homework card: a title with an "Add" button, then the sections
-/// To do, Missed (red container) and Done today (green container).
-///
-/// It owns no data. It draws the [homeworks] it receives and reports what the
-/// user did through the callbacks.
 class HomeworkList extends StatelessWidget {
   const HomeworkList({
     super.key,
@@ -23,29 +18,21 @@ class HomeworkList extends StatelessWidget {
   final List<Homework> homeworks;
   final DateTime today;
 
-  /// The user pressed "Add".
   final VoidCallback onAdd;
-
-  /// The user tapped the done circle of [homework].
   final void Function(Homework homework) onToggleDone;
-
-  /// The user tapped the row of [homework] (open the edit form).
   final void Function(Homework homework) onEdit;
-
-  /// The user tapped the timer button of [homework].
   final void Function(Homework homework) onStartTimer;
 
-  /// Builds the rows of one section, with a thin divider between them.
-  List<Widget> _buildItems(
+  List<Widget> _items(
     List<Homework> items, {
     required Color dividerColor,
   }) {
-    final widgets = <Widget>[];
+    final result = <Widget>[];
 
     for (var i = 0; i < items.length; i++) {
       final homework = items[i];
 
-      widgets.add(
+      result.add(
         HomeworkItem(
           key: ValueKey(homework.id),
           homework: homework,
@@ -57,150 +44,134 @@ class HomeworkList extends StatelessWidget {
       );
 
       if (i < items.length - 1) {
-        widgets.add(
+        result.add(
           Divider(
             height: 1,
+            thickness: 1,
             color: dividerColor,
           ),
         );
       }
     }
 
-    return widgets;
+    return result;
   }
 
   @override
   Widget build(BuildContext context) {
     final groups = HomeworkGroups.from(homeworks, today);
 
-    // A Material (instead of a plain Container) so the rows' tap ripples show.
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.border),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: StudiesDesign.card,
+        borderRadius: BorderRadius.circular(StudiesDesign.radius),
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // ---- Title and Add button ----
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Homework',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Homework',
+                  style: StudiesDesign.cardTitle,
+                ),
+              ),
+              ElevatedButton.icon(
+                onPressed: onAdd,
+                icon: const Icon(Icons.add_rounded, size: 17),
+                label: const Text(
+                  'Add',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                ElevatedButton.icon(
-                  onPressed: onAdd,
-                  icon: const Icon(
-                    Icons.add_rounded,
-                    size: 18,
-                  ),
-                  label: const Text(
-                    'Add',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.onPrimary,
-                    elevation: 0,
-                    minimumSize: const Size(0, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: StudiesDesign.yellow,
+                  foregroundColor: StudiesDesign.text,
+                  elevation: 0,
+                  minimumSize: const Size(0, 34),
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  shape: const StadiumBorder(),
                 ),
-              ],
+              ),
+            ],
+          ),
+
+          if (groups.isEmpty)
+            const _EmptyHomework()
+          else ...[
+            _SectionHeader(
+              title: 'To do',
+              count: groups.todo.length,
+              icon: Icons.circle_outlined,
+              color: StudiesDesign.text,
+              topPadding: 10,
             ),
 
-            if (groups.isEmpty)
-              const _EmptyMessage()
-            else ...[
-              // ---- To do ----
-              _SectionHeader(
-                title: 'To do',
-                count: groups.todo.length,
-                icon: Icons.radio_button_unchecked_rounded,
-                color: AppColors.textPrimary,
+            if (groups.todo.isEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(4, 8, 4, 10),
+                child: Text(
+                  'Nothing left to do. Nice work!',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: StudiesDesign.secondary,
+                  ),
+                ),
+              )
+            else
+              ..._items(
+                groups.todo,
+                dividerColor: StudiesDesign.divider,
               ),
 
-              if (groups.todo.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    'Nothing left to do. Nice work!',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
+            if (groups.missed.isNotEmpty)
+              _TintedSection(
+                color: StudiesDesign.redSoft,
+                children: [
+                  _SectionHeader(
+                    title: 'Missed',
+                    count: groups.missed.length,
+                    icon: Icons.error_outline_rounded,
+                    color: StudiesDesign.text,
+                    topPadding: 4,
                   ),
-                )
-              else
-                ..._buildItems(
-                  groups.todo,
-                  dividerColor: AppColors.border,
-                ),
+                  ..._items(
+                    groups.missed,
+                    dividerColor: Colors.white.withValues(alpha: 0.5),
+                  ),
+                ],
+              ),
 
-              // ---- Missed ----
-              if (groups.missed.isNotEmpty)
-                _TintedGroup(
-                  color: AppColors.missed,
-                  children: [
-                    _SectionHeader(
-                      title: 'Missed',
-                      count: groups.missed.length,
-                      icon: Icons.error_outline_rounded,
-                      color: AppColors.missedText,
-                      topPadding: 8,
-                    ),
-                    ..._buildItems(
-                      groups.missed,
-                      dividerColor: AppColors.missed.withValues(alpha: 0.25),
-                    ),
-                  ],
-                ),
-
-              // ---- Done today ----
-              if (groups.doneToday.isNotEmpty)
-                _TintedGroup(
-                  color: AppColors.done,
-                  children: [
-                    _SectionHeader(
-                      title: 'Done today',
-                      count: groups.doneToday.length,
-                      icon: Icons.check_circle_outline_rounded,
-                      color: AppColors.doneText,
-                      topPadding: 8,
-                    ),
-                    ..._buildItems(
-                      groups.doneToday,
-                      dividerColor: AppColors.done.withValues(alpha: 0.35),
-                    ),
-                  ],
-                ),
-            ],
+            if (groups.doneToday.isNotEmpty)
+              _TintedSection(
+                color: StudiesDesign.greenSoft,
+                children: [
+                  _SectionHeader(
+                    title: 'Done today',
+                    count: groups.doneToday.length,
+                    icon: Icons.check_circle_outline_rounded,
+                    color: StudiesDesign.text,
+                    topPadding: 4,
+                  ),
+                  ..._items(
+                    groups.doneToday,
+                    dividerColor: Colors.white.withValues(alpha: 0.5),
+                  ),
+                ],
+              ),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-/// A rounded box that fades from fully transparent (top) to a soft [color]
-/// (bottom), with a thin outline in the same color.
-class _TintedGroup extends StatelessWidget {
-  const _TintedGroup({
+class _TintedSection extends StatelessWidget {
+  const _TintedSection({
     required this.color,
     required this.children,
   });
@@ -211,21 +182,10 @@ class _TintedGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(top: 16),
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: color.withValues(alpha: 0.35),
-        ),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            color.withValues(alpha: 0),
-            color.withValues(alpha: 0.18),
-          ],
-        ),
+        color: color,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -235,14 +195,13 @@ class _TintedGroup extends StatelessWidget {
   }
 }
 
-/// The small heading above each section: icon, name and a count.
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({
     required this.title,
     required this.count,
     required this.icon,
     required this.color,
-    this.topPadding = 16,
+    this.topPadding = 10,
   });
 
   final String title;
@@ -260,16 +219,12 @@ class _SectionHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: 18,
-            color: color,
-          ),
+          Icon(icon, size: 15, color: color),
           const SizedBox(width: 6),
           Text(
             title,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: FontWeight.w800,
               color: color,
             ),
@@ -281,15 +236,15 @@ class _SectionHeader extends StatelessWidget {
               vertical: 1,
             ),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: Colors.white,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               '$count',
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary,
+                color: StudiesDesign.text,
               ),
             ),
           ),
@@ -299,35 +254,35 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-/// Shown when there is no homework to display at all.
-class _EmptyMessage extends StatelessWidget {
-  const _EmptyMessage();
+class _EmptyHomework extends StatelessWidget {
+  const _EmptyHomework();
 
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 32),
+      padding: EdgeInsets.symmetric(vertical: 30),
       child: Column(
         children: [
           Icon(
             Icons.task_alt_rounded,
-            size: 44,
-            color: AppColors.canyon,
+            size: 38,
+            color: StudiesDesign.blue,
           ),
-          SizedBox(height: 12),
+          SizedBox(height: 8),
           Text(
             'No homework right now',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: StudiesDesign.text,
             ),
           ),
           SizedBox(height: 4),
           Text(
-            'Tap "Add" when you get some.',
+            'Tap Add when you get some.',
             style: TextStyle(
-              color: AppColors.textSecondary,
+              fontSize: 12,
+              color: StudiesDesign.secondary,
             ),
           ),
         ],

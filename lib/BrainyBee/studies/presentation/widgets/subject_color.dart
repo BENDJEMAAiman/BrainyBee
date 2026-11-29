@@ -1,30 +1,23 @@
-
 import 'package:flutter/material.dart';
 
-import 'package:mobile_app_project/core/theme/app_colors.dart';
-
-/// Gives every subject a color from the palette, based only on its name.
-///
-/// The same name always gets the same color, in the timetable and in the
-/// homework list, with nothing to store. Capital letters and spaces at the
-/// ends are ignored, so "Math" and " math" match.
 class SubjectColors {
   SubjectColors._();
 
   static const List<Color> _palette = [
-    AppColors.buttercreamSoft,
-    AppColors.morningSky,
-    AppColors.oliveGroveSoft,
-    AppColors.canyonSoft,
-    AppColors.missed,
+    Color(0xFFFFE6C7),
+    Color(0xFFC8FFC0),
+    Color(0xFFA9E9FA),
+    Color(0xFFE8D9FF),
+    Color(0xFFFFD9D7),
   ];
 
   static Color of(String subject) {
     final name = subject.trim().toLowerCase();
-    if (name.isEmpty) return AppColors.buttercreamSoft;
 
-    // A tiny hash written by hand. Dart's String.hashCode is not guaranteed
-    // to be the same between app runs.
+    if (name.isEmpty) {
+      return _palette.first;
+    }
+
     var hash = 0;
 
     for (final unit in name.codeUnits) {

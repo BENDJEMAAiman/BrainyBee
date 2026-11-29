@@ -1,15 +1,12 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:mobile_app_project/BrainyBee/studies/model/timetable_model.dart';
+import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/studies_design.dart';
 import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/subject_color.dart';
-import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-const double _timeColumnWidth = 44;
+const double _timeColumnWidth = 42;
 const double _cellHeight = 52;
 
-/// The weekly timetable: 5 day columns (Sunday to Thursday) and 7 session
-/// rows, with a break row between the morning and the afternoon.
 class TimetableTable extends StatelessWidget {
   const TimetableTable({
     super.key,
@@ -38,10 +35,10 @@ class TimetableTable extends StatelessWidget {
               child: Center(
                 child: Text(
                   TimetableLayout.slotLabel(slot),
-                  style: TextStyle(
-                    fontSize: 11,
+                  style: const TextStyle(
+                    fontSize: 10,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: StudiesDesign.secondary,
                   ),
                 ),
               ),
@@ -50,10 +47,10 @@ class TimetableTable extends StatelessWidget {
               Expanded(
                 child: _TimetableCell(
                   subject: timetable.subjectAt(day, slot),
+                  isNow: day == todayDay && slot == currentSlot,
                   semanticsLabel:
                       '${TimetableLayout.dayNames[day]} '
                       '${TimetableLayout.slotLabel(slot)}',
-                  isNow: day == todayDay && slot == currentSlot,
                   onTap: () => onCellTap(day, slot),
                 ),
               ),
@@ -67,43 +64,34 @@ class TimetableTable extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
+      padding: const EdgeInsets.fromLTRB(8, 14, 8, 10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
+        color: StudiesDesign.card,
+        borderRadius: BorderRadius.circular(StudiesDesign.radius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Title and hint.
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Timetable',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-                Text(
-                  'Tap a cell to edit',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              'Weekly timetable',
+              style: StudiesDesign.cardTitle,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              'Tap a cell to add or edit a subject.',
+              style: TextStyle(
+                fontSize: 11,
+                color: StudiesDesign.secondary,
+              ),
             ),
           ),
           const SizedBox(height: 12),
 
-          // Day names.
           Row(
             children: [
               const SizedBox(width: _timeColumnWidth),
@@ -116,9 +104,7 @@ class TimetableTable extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 2),
-
-          // Session rows.
+          const SizedBox(height: 3),
           ...rows,
         ],
       ),
@@ -126,7 +112,6 @@ class TimetableTable extends StatelessWidget {
   }
 }
 
-/// Today's column is highlighted.
 class _DayHeader extends StatelessWidget {
   const _DayHeader({
     required this.label,
@@ -141,24 +126,18 @@ class _DayHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(2),
       child: Container(
-        height: 30,
+        height: 29,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isToday ? AppColors.canyonSoft : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isToday ? AppColors.primary : Colors.transparent,
-            width: 1.5,
-          ),
+          color: isToday ? StudiesDesign.yellow : Colors.transparent,
+          borderRadius: BorderRadius.circular(9),
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: isToday
-                ? AppColors.textPrimary
-                : AppColors.textSecondary,
+          style: const TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            color: StudiesDesign.text,
           ),
         ),
       ),
@@ -166,14 +145,13 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
-/// The thin row between morning and afternoon sessions.
 class _BreakRow extends StatelessWidget {
   const _BreakRow();
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
           SizedBox(
@@ -181,21 +159,22 @@ class _BreakRow extends StatelessWidget {
             child: Center(
               child: Text(
                 TimetableLayout.breakLabel,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: AppColors.textSecondary,
+                style: const TextStyle(
+                  fontSize: 9,
+                  color: StudiesDesign.secondary,
                 ),
               ),
             ),
           ),
-          Expanded(
+          const Expanded(
             child: Center(
               child: Text(
-                'Break',
+                'BREAK',
                 style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1,
+                  color: StudiesDesign.secondary,
                 ),
               ),
             ),
@@ -206,18 +185,17 @@ class _BreakRow extends StatelessWidget {
   }
 }
 
-/// One tappable cell: subject name in its assigned color, or a faint "+".
 class _TimetableCell extends StatelessWidget {
   const _TimetableCell({
     required this.subject,
-    required this.semanticsLabel,
     required this.isNow,
+    required this.semanticsLabel,
     required this.onTap,
   });
 
   final String subject;
-  final String semanticsLabel;
   final bool isNow;
+  final String semanticsLabel;
   final VoidCallback onTap;
 
   @override
@@ -237,14 +215,14 @@ class _TimetableCell extends StatelessWidget {
             duration: const Duration(milliseconds: 150),
             height: _cellHeight,
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 2),
             decoration: BoxDecoration(
               color: hasSubject
                   ? SubjectColors.of(subject)
-                  : AppColors.background,
-              borderRadius: BorderRadius.circular(10),
+                  : const Color(0xFFF7F7F7),
+              borderRadius: BorderRadius.circular(9),
               border: Border.all(
-                color: isNow ? AppColors.primary : Colors.transparent,
+                color: isNow ? StudiesDesign.blue : Colors.transparent,
                 width: 2,
               ),
             ),
@@ -254,16 +232,16 @@ class _TimetableCell extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11.5,
+                    style: const TextStyle(
+                      fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: StudiesDesign.text,
                     ),
                   )
-                : Icon(
+                : const Icon(
                     Icons.add_rounded,
-                    size: 16,
-                    color: AppColors.textSecondary,
+                    size: 15,
+                    color: StudiesDesign.secondary,
                   ),
           ),
         ),
