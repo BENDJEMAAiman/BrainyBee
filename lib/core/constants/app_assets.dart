@@ -29,5 +29,9 @@ class AppAssets {
   static const heartIcon = 'assets/heartIcon.svg';
   static const beeAsset = 'assets/beeAsset.svg';
 
+  static const profileBackground = 'assets/profile_background.svg';
+  static const tresor = 'assets/tresor.svg';
+  static const notePencil = 'assets/NotePencil.svg';
+
  
 }

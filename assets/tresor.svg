@@ -1,0 +1,104 @@
+<svg width="74" height="74" viewBox="0 0 74 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="mask0_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="1" y="4" width="71" height="41">
+<path d="M4.83009 4.24609L67.9565 4.24609C70.0329 4.24609 71.7162 5.91211 71.7162 7.96725L71.7162 40.8621C71.7162 42.9172 70.0329 44.5832 67.9565 44.5832L4.83009 44.5832C2.75362 44.5832 1.07031 42.9172 1.07031 40.8621L1.07031 7.96725C1.07031 5.91211 2.75362 4.24609 4.83009 4.24609Z" fill="#AA572A"/>
+</mask>
+<g mask="url(#mask0_3362_10443)">
+<path d="M-4.28174 49.8906L77.0681 49.8906L77.0681 -1.06152L-4.28174 -1.06152L-4.28174 49.8906Z" fill-rule="evenodd" clip-rule="evenodd" fill="#AA572A"/>
+</g>
+<mask id="mask1_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="10" y="9" width="53" height="3">
+<path d="M10.7041 9.55347L62.083 9.55347V11.6765L10.7041 11.6765V9.55347Z" fill="#904821"/>
+</mask>
+<g mask="url(#mask1_3362_10443)">
+<path d="M5.35205 16.9839L67.4348 16.9839V4.24585L5.35205 4.24585L5.35205 16.9839Z" fill-rule="evenodd" clip-rule="evenodd" fill="#904821"/>
+</g>
+<mask id="mask2_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="10" y="24" width="53" height="3">
+<path d="M10.7041 24.4146L62.083 24.4146V26.5376L10.7041 26.5376V24.4146Z" fill="#904821"/>
+</mask>
+<g mask="url(#mask2_3362_10443)">
+<path d="M5.35205 31.845L67.4348 31.845V19.1069L5.35205 19.1069L5.35205 31.845Z" fill-rule="evenodd" clip-rule="evenodd" fill="#904821"/>
+</g>
+<mask id="mask3_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="74" height="74">
+<path d="M71.3346 73.2437L2.52253 73.2437C1.12938 73.2437 0 72.1237 0 70.7421L0 2.50158C0 1.11999 1.12938 0 2.52253 0L12.463 0C13.8561 0 14.9855 1.11999 14.9855 2.50158L14.9855 35.0296L58.8716 35.0296L58.8716 2.50158C58.8716 1.11999 60.001 0 61.3941 0L71.3346 0C72.7277 0 73.8571 1.11999 73.8571 2.50158L73.8571 70.7421C73.8571 72.1237 72.7277 73.2437 71.3346 73.2437Z" fill="#FFBC00"/>
+</mask>
+<g mask="url(#mask3_3362_10443)">
+<path d="M-5.35205 78.5511L79.209 78.5511L79.209 -5.30762L-5.35205 -5.30762L-5.35205 78.5511Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFBC00"/>
+</g>
+<mask id="mask4_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="14" y="48" width="45" height="18">
+<path d="M14.9854 48.8291L58.8715 48.8291L58.8715 65.8132L14.9854 65.8132L14.9854 48.8291Z" fill="#AA572A"/>
+</mask>
+<g mask="url(#mask4_3362_10443)">
+<path d="M9.6333 71.1206L64.2233 71.1206V43.5215L9.6333 43.5215L9.6333 71.1206Z" fill-rule="evenodd" clip-rule="evenodd" fill="#AA572A"/>
+</g>
+<mask id="mask5_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="15" y="58" width="46" height="4">
+<path d="M15.0122 58.7241L60.5746 58.7241V61.2257L15.0122 61.2257V58.7241Z" fill="#904821"/>
+</mask>
+<g mask="url(#mask5_3362_10443)">
+<path d="M9.66016 66.5331L65.9264 66.5331V53.4165L9.66016 53.4165L9.66016 66.5331Z" fill-rule="evenodd" clip-rule="evenodd" fill="#904821"/>
+</g>
+<mask id="mask6_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="6" width="17" height="46">
+<path d="M0 51.4365L0 21.2302L14.9855 6.36914L14.9855 35.0297H16.5442L0 51.4365Z" fill="#FFD300"/>
+</mask>
+<g mask="url(#mask6_3362_10443)">
+<path d="M-5.35205 56.7439L21.896 56.7439L21.896 1.06152L-5.35205 1.06152L-5.35205 56.7439Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFD300"/>
+</g>
+<mask id="mask7_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="2" y="9" width="72" height="65">
+<path d="M73.8569 9.55347L73.8569 52.4613L55.7708 70.3971L55.7701 70.3964L52.8989 73.2437L2.52232 73.2437C2.36185 73.2437 2.20488 73.2288 2.05273 73.2004L14.9853 60.3753L14.9853 65.8131L58.8714 65.8131L58.8714 48.8291L30.5913 48.8291L39.0265 40.4639L40.857 42.2793L48.1675 35.0295H58.8714V24.4145L73.8569 9.55347Z" fill="#FFD300"/>
+</mask>
+<g mask="url(#mask7_3362_10443)">
+<path d="M-3.29932 78.5511L79.2088 78.5511L79.2088 4.24585L-3.29932 4.24585L-3.29932 78.5511Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFD300"/>
+</g>
+<mask id="mask8_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="26" y="30" width="22" height="26">
+<path d="M29.2823 30.7837L44.5747 30.7837C45.9679 30.7837 47.0972 31.9037 47.0972 33.2853L47.0972 52.6967C47.0972 54.0783 45.9679 55.1983 44.5747 55.1983H29.2823C27.8891 55.1983 26.7598 54.0783 26.7598 52.6967L26.7598 33.2853C26.7598 31.9037 27.8891 30.7837 29.2823 30.7837Z" fill="#FFBC00"/>
+</mask>
+<g mask="url(#mask8_3362_10443)">
+<path d="M21.4077 60.5057L52.4491 60.5057L52.4491 25.4761L21.4077 25.4761L21.4077 60.5057Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFBC00"/>
+</g>
+<mask id="mask9_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="32" y="35" width="10" height="10">
+<path d="M36.9286 44.9369C34.2684 44.9369 32.1118 42.7191 32.1118 39.9832C32.1118 37.2474 34.2684 35.0295 36.9286 35.0295C39.5888 35.0295 41.7454 37.2474 41.7454 39.9832C41.7454 42.7191 39.5888 44.9369 36.9286 44.9369Z" fill="#DB8500"/>
+</mask>
+<g mask="url(#mask9_3362_10443)">
+<path d="M26.7598 50.2443H47.0972V29.7219L26.7598 29.7219L26.7598 50.2443Z" fill-rule="evenodd" clip-rule="evenodd" fill="#DB8500"/>
+</g>
+<mask id="mask10_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="32" y="41" width="10" height="9">
+<path d="M39.3521 42.9132L40.9726 47.4936C41.3046 48.4321 40.8067 49.4598 39.8603 49.7891C39.6671 49.8563 39.4639 49.8906 39.2591 49.8906H34.5078C33.5049 49.8906 32.6919 49.0844 32.6919 48.0898C32.6919 47.8868 32.7265 47.6852 32.7943 47.4936L34.4149 42.9132C34.8932 41.5611 36.3862 40.8496 37.7496 41.324C38.4994 41.5849 39.089 42.1696 39.3521 42.9132Z" fill="#DB8500"/>
+</mask>
+<g mask="url(#mask10_3362_10443)">
+<path d="M27.3398 55.1981H46.4274V35.8694L27.3398 35.8694L27.3398 55.1981Z" fill-rule="evenodd" clip-rule="evenodd" fill="#DB8500"/>
+</g>
+<mask id="mask11_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="4" y="38" width="6" height="6">
+<path d="M6.95772 43.5216C5.47982 43.5216 4.28174 42.3335 4.28174 40.8679C4.28174 39.4022 5.47982 38.2141 6.95772 38.2141C8.43562 38.2141 9.6337 39.4022 9.6337 40.8679C9.6337 42.3335 8.43562 43.5216 6.95772 43.5216Z" fill="#F8A201"/>
+</mask>
+<g mask="url(#mask11_3362_10443)">
+<path d="M-1.07031 48.829H14.9856L14.9856 32.9065L-1.07031 32.9065L-1.07031 48.829Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F8A201"/>
+</g>
+<mask id="mask12_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="4" y="62" width="6" height="6">
+<path d="M6.95772 67.9362C5.47982 67.9362 4.28174 66.7481 4.28174 65.2824C4.28174 63.8168 5.47982 62.6287 6.95772 62.6287C8.43562 62.6287 9.6337 63.8168 9.6337 65.2824C9.6337 66.7481 8.43562 67.9362 6.95772 67.9362Z" fill="#F8A201"/>
+</mask>
+<g mask="url(#mask12_3362_10443)">
+<path d="M-1.07031 73.2436H14.9856L14.9856 57.321L-1.07031 57.321L-1.07031 73.2436Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F8A201"/>
+</g>
+<mask id="mask13_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="64" y="62" width="6" height="6">
+<path d="M66.8996 67.9362C65.4217 67.9362 64.2236 66.7481 64.2236 65.2824C64.2236 63.8168 65.4217 62.6287 66.8996 62.6287C68.3775 62.6287 69.5756 63.8168 69.5756 65.2824C69.5756 66.7481 68.3775 67.9362 66.8996 67.9362Z" fill="#F8A201"/>
+</mask>
+<g mask="url(#mask13_3362_10443)">
+<path d="M58.8716 73.2436H74.9275V57.321L58.8716 57.321L58.8716 73.2436Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F8A201"/>
+</g>
+<mask id="mask14_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="64" y="38" width="6" height="6">
+<path d="M66.8996 43.5216C65.4217 43.5216 64.2236 42.3335 64.2236 40.8679C64.2236 39.4022 65.4217 38.2141 66.8996 38.2141C68.3775 38.2141 69.5756 39.4022 69.5756 40.8679C69.5756 42.3335 68.3775 43.5216 66.8996 43.5216Z" fill="#F8A201"/>
+</mask>
+<g mask="url(#mask14_3362_10443)">
+<path d="M58.8716 48.829H74.9275V32.9065L58.8716 32.9065L58.8716 48.829Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F8A201"/>
+</g>
+<mask id="mask15_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="4" y="15" width="6" height="7">
+<path d="M6.95772 21.2301C5.47982 21.2301 4.28174 20.042 4.28174 18.5764C4.28174 17.1107 5.47982 15.9226 6.95772 15.9226C8.43562 15.9226 9.6337 17.1107 9.6337 18.5764C9.6337 20.042 8.43562 21.2301 6.95772 21.2301Z" fill="#F8A201"/>
+</mask>
+<g mask="url(#mask15_3362_10443)">
+<path d="M-1.07031 26.5375L14.9856 26.5375L14.9856 10.615L-1.07031 10.615L-1.07031 26.5375Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F8A201"/>
+</g>
+<mask id="mask16_3362_10443" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="64" y="15" width="6" height="7">
+<path d="M66.8996 21.2301C65.4217 21.2301 64.2236 20.042 64.2236 18.5764C64.2236 17.1107 65.4217 15.9226 66.8996 15.9226C68.3775 15.9226 69.5756 17.1107 69.5756 18.5764C69.5756 20.042 68.3775 21.2301 66.8996 21.2301Z" fill="#F8A201"/>
+</mask>
+<g mask="url(#mask16_3362_10443)">
+<path d="M58.8716 26.5375L74.9275 26.5375V10.615L58.8716 10.615L58.8716 26.5375Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F8A201"/>
+</g>
+</svg>
