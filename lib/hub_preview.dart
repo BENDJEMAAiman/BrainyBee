@@ -3,19 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:mobile_app_project/BrainyBee/habits/model/habit_model.dart';
 import 'package:mobile_app_project/BrainyBee/hub/model/hub_stats.dart';
 import 'package:mobile_app_project/BrainyBee/hub/model/hub_summary.dart';
-import 'package:mobile_app_project/BrainyBee/hub/model/hub_updates.dart';
 import 'package:mobile_app_project/BrainyBee/hub/presentation/hub_screen.dart';
 import 'package:mobile_app_project/BrainyBee/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/studies/model/timetable_model.dart';
+import 'package:mobile_app_project/BrainyBee/timer/model/focus_session_model.dart';
 
 /// TEMPORARY file: delete it when the hub is connected to the router.
 /// Run it with:  flutter run -t lib/hub_preview.dart -d chrome --web-port 5000
 
 /// To test other moments, put a fixed date here instead of null:
-///  - DateTime(2026, 11, 1, 9, 30)   Sunday morning: "Now" class, no evening
-///                                   updates.
-///  - DateTime(2026, 11, 1, 19, 0)   Sunday evening: "habits still to do" and
-///                                   "streak ends tonight" appear.
+///  - DateTime(2026, 11, 1, 9, 30)   Sunday morning: current class.
+///  - DateTime(2026, 11, 1, 19, 0)   Sunday evening: no more classes today.
 ///  - DateTime(2026, 11, 6, 10, 0)   Friday: no school, next class is Sunday.
 /// Remember to put null back afterwards.
 final DateTime? _fixedNow = null;
@@ -171,6 +169,23 @@ class _PreviewPage extends StatelessWidget {
       ),
     ];
 
+    final sessions = [
+      FocusSession(
+        id: '1',
+        date: inDays(0),
+        minutes: 25,
+        subject: 'Math',
+        homeworkId: '1',
+      ),
+      FocusSession(
+        id: '2',
+        date: inDays(-2),
+        minutes: 40,
+        subject: 'English',
+        homeworkId: '2',
+      ),
+    ];
+
     return HubScreen(
       summary: HubSummary.from(
         habits: habits,
@@ -178,8 +193,8 @@ class _PreviewPage extends StatelessWidget {
         homeworks: homeworks,
         now: now,
       ),
-      updates: HubUpdates.build(habits: habits, homeworks: homeworks, now: now),
       stats: HubStats.from(habits: habits, homeworks: homeworks, now: now),
+      sessions: sessions,
       now: now,
       onOpenHabits: () => _say(context, 'The Habits page opens here.'),
       onOpenStudies: () => _say(context, 'The Studies page opens here.'),

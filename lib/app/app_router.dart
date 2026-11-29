@@ -43,6 +43,7 @@ GoRouter createAppRouter({
                   return HubPage(
                     habitRepository: habitRepository,
                     studiesRepository: studiesRepository,
+                    timerRepository: timerRepository,
                     // Going to another tab's location switches to that tab.
                     onOpenHabits: () => context.go('/habits'),
                     onOpenStudies: () => context.go('/studies'),

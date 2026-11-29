@@ -44,9 +44,9 @@ List<RouteBase> tasksFeatureRoutes({
         return HubPage(
           habitRepository: habitRepository,
           studiesRepository: studiesRepository,
+          timerRepository: timerRepository,
           onOpenHabits: () => context.push(TasksRoutes.habits),
           onOpenStudies: () => context.push(TasksRoutes.studies),
-          // A quick start: no homework attached.
           onStartFocus: () => context.push(TasksRoutes.timer),
         );
       },
