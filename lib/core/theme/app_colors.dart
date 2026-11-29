@@ -25,4 +25,6 @@ class AppColors {
   static const Color primaryButtonText = Color(0xFFFFFFFF);
   static const Color primaryButtonShadow = Color(0xFF1899D6);
   static const Color transparent = Colors.transparent;
+
+  static const Color brainyRed = Color(0xFFFF4B4B);
 }

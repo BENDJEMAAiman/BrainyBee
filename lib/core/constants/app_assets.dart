@@ -27,6 +27,7 @@ class AppAssets {
   static const brainyIcon = 'assets/Brainy.svg';
   static const flameIcon = 'assets/flameIcon.svg';
   static const heartIcon = 'assets/heartIcon.svg';
+  static const beeAsset = 'assets/beeAsset.svg';
 
  
 }
