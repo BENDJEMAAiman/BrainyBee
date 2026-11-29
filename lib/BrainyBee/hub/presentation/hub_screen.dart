@@ -33,13 +33,6 @@ const List<String> _monthNames = [
   'December',
 ];
 
-/// The main page: today's date, the latest updates, three cards (Habits,
-/// Studies, Focus timer) and the weekly statistics.
-///
-/// This screen owns NO data and changes nothing. It draws what it receives and
-/// reports taps through the callbacks. For now a preview file supplies dummy
-/// data; later a Cubit will supply the real data, and the router will handle
-/// the callbacks by opening the other pages.
 class HubScreen extends StatelessWidget {
   const HubScreen({
     super.key,
@@ -57,13 +50,8 @@ class HubScreen extends StatelessWidget {
   final HubStats stats;
   final DateTime now;
 
-  /// The user tapped the Habits card (or a habits update).
   final VoidCallback onOpenHabits;
-
-  /// The user tapped the Studies card (or a homework update).
   final VoidCallback onOpenStudies;
-
-  /// The user pressed "Start focus" (a timer with no homework attached).
   final VoidCallback onStartFocus;
 
   @override
@@ -77,62 +65,185 @@ class HubScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            // Keeps the layout tidy on wide screens (e.g. Chrome).
             constraints: const BoxConstraints(maxWidth: 480),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
-                // ---- Header ----
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    'Today',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                // BrainyBee top header.
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: AppColors.buttercreamSoft,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        '🐝',
+                        style: TextStyle(fontSize: 23),
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    dateText,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: AppColors.textSecondary,
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text(
+                        'BrainyBee',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                     ),
-                  ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.wb_sunny_rounded,
+                            size: 15,
+                            color: AppColors.primary,
+                          ),
+                          SizedBox(width: 5),
+                          Text(
+                            'Your day',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
+
+                const SizedBox(height: 25),
+
+                // Date and greeting.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Today',
+                            style: TextStyle(
+                              fontSize: 30,
+                              height: 1.1,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            dateText,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: AppColors.buttercreamSoft,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        '🐝',
+                        style: TextStyle(fontSize: 37),
+                      ),
+                    ),
+                  ],
+                ),
+
                 const SizedBox(height: 20),
 
-                // ---- Latest updates ----
+                // Latest updates.
                 LatestUpdatesCard(
                   updates: updates,
                   onOpenHabits: onOpenHabits,
                   onOpenStudies: onOpenStudies,
                 ),
-                const SizedBox(height: 16),
 
-                // ---- Cards ----
+                const SizedBox(height: 14),
+
+                // Habits.
                 HabitsHubCard(
                   done: summary.habitsDone,
                   total: summary.habitsTotal,
                   onTap: onOpenHabits,
                 ),
-                const SizedBox(height: 16),
+
+                const SizedBox(height: 14),
+
+                // Studies.
                 StudiesHubCard(
                   upcomingClass: summary.upcomingClass,
                   homeworkDueToday: summary.homeworkDueToday,
                   onTap: onOpenStudies,
                 ),
-                const SizedBox(height: 16),
+
+                const SizedBox(height: 14),
+
+                // Focus timer.
                 FocusHubCard(onStart: onStartFocus),
 
-                // ---- Statistics (only when there is something to show) ----
+                // Weekly statistics are shown only when data exists.
                 if (stats.hasAny) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Your progress',
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.buttercreamSoft,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'Last 7 days',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
                   HubStatsCard(stats: stats),
                 ],
               ],

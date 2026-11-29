@@ -3,10 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:mobile_app_project/BrainyBee/hub/model/hub_updates.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-/// The "Latest updates" block: up to three rows, each tappable and tinted by
-/// its tone (red = needs action, yellow = heads-up, green = good news).
-///
-/// It owns no data. It draws the [updates] it receives and reports taps.
 class LatestUpdatesCard extends StatelessWidget {
   const LatestUpdatesCard({
     super.key,
@@ -31,8 +27,9 @@ class LatestUpdatesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         side: const BorderSide(color: AppColors.border),
       ),
       child: Padding(
@@ -40,29 +37,90 @@ class LatestUpdatesCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(
-                  Icons.notifications_none_rounded,
-                  size: 22,
-                  color: AppColors.textPrimary,
-                ),
-                SizedBox(width: 8),
-                Text(
-                  'Latest updates',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: AppColors.buttercreamSoft,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.notifications_active_rounded,
+                    size: 20,
                     color: AppColors.textPrimary,
                   ),
                 ),
+                const SizedBox(width: 11),
+                const Expanded(
+                  child: Text(
+                    'Latest updates',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                if (updates.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.background,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${updates.length}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
               ],
             ),
-            const SizedBox(height: 12),
-            for (var i = 0; i < updates.length; i++) ...[
-              _UpdateRow(update: updates[i], onTap: () => _open(updates[i])),
-              if (i < updates.length - 1) const SizedBox(height: 8),
-            ],
+            const SizedBox(height: 14),
+            if (updates.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.check_circle_outline_rounded,
+                      color: AppColors.done,
+                      size: 19,
+                    ),
+                    SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        'You are all caught up!',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              for (var i = 0; i < updates.length; i++) ...[
+                _UpdateRow(
+                  update: updates[i],
+                  onTap: () => _open(updates[i]),
+                ),
+                if (i < updates.length - 1) const SizedBox(height: 9),
+              ],
           ],
         ),
       ),
@@ -70,7 +128,6 @@ class LatestUpdatesCard extends StatelessWidget {
   }
 }
 
-/// The colors and icon of one tone.
 class _ToneStyle {
   const _ToneStyle({
     required this.background,
@@ -90,21 +147,21 @@ _ToneStyle _styleFor(UpdateTone tone) {
     case UpdateTone.alert:
       return _ToneStyle(
         background: AppColors.missed.withValues(alpha: 0.10),
-        border: AppColors.missed.withValues(alpha: 0.35),
+        border: AppColors.missed.withValues(alpha: 0.30),
         iconColor: AppColors.missedText,
-        icon: Icons.error_outline_rounded,
+        icon: Icons.priority_high_rounded,
       );
     case UpdateTone.info:
       return const _ToneStyle(
         background: AppColors.buttercreamSoft,
         border: AppColors.buttercream,
         iconColor: AppColors.textPrimary,
-        icon: Icons.info_outline_rounded,
+        icon: Icons.lightbulb_outline_rounded,
       );
     case UpdateTone.success:
       return _ToneStyle(
         background: AppColors.oliveGroveSoft,
-        border: AppColors.done.withValues(alpha: 0.5),
+        border: AppColors.done.withValues(alpha: 0.45),
         iconColor: AppColors.doneText,
         icon: Icons.check_circle_outline_rounded,
       );
@@ -112,7 +169,10 @@ _ToneStyle _styleFor(UpdateTone tone) {
 }
 
 class _UpdateRow extends StatelessWidget {
-  const _UpdateRow({required this.update, required this.onTap});
+  const _UpdateRow({
+    required this.update,
+    required this.onTap,
+  });
 
   final HubUpdate update;
   final VoidCallback onTap;
@@ -126,32 +186,51 @@ class _UpdateRow extends StatelessWidget {
       color: style.background,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(15),
         side: BorderSide(color: style.border),
       ),
       child: InkWell(
         onTap: tappable ? onTap : null,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 13,
+          ),
           child: Row(
             children: [
-              Icon(style.icon, size: 22, color: style.iconColor),
-              const SizedBox(width: 10),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppColors.surface.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  style.icon,
+                  size: 18,
+                  color: style.iconColor,
+                ),
+              ),
+              const SizedBox(width: 11),
               Expanded(
                 child: Text(
                   update.text,
                   style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    height: 1.35,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
                 ),
               ),
-              if (tappable)
+              if (tappable) ...[
+                const SizedBox(width: 6),
                 const Icon(
                   Icons.chevron_right_rounded,
+                  size: 20,
                   color: AppColors.textSecondary,
                 ),
+              ],
             ],
           ),
         ),

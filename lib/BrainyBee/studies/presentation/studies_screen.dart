@@ -11,9 +11,7 @@ import 'package:mobile_app_project/core/theme/app_colors.dart';
 /// The Studies page: the weekly timetable, and under it the homework list.
 ///
 /// This screen owns NO data. It draws the [timetable] and [homeworks] it
-/// receives and reports what the user did through the callbacks. For now a
-/// preview file supplies dummy data; later a Cubit will supply the real data
-/// and handle the callbacks.
+/// receives and reports what the user did through the callbacks.
 class StudiesScreen extends StatelessWidget {
   const StudiesScreen({
     super.key,
@@ -36,13 +34,15 @@ class StudiesScreen extends StatelessWidget {
   final DateTime now;
 
   /// The user saved a timetable cell. [subject] is empty if they cleared it.
-  final void Function(int day, int slot, String subject) onTimetableCellChanged;
+  final void Function(int day, int slot, String subject)
+      onTimetableCellChanged;
 
   /// The user filled in the "new homework" form.
   final void Function(HomeworkFormData data) onAddHomework;
 
   /// The user saved changes to [homework] in the edit form.
-  final void Function(Homework homework, HomeworkFormData data) onEditHomework;
+  final void Function(Homework homework, HomeworkFormData data)
+      onEditHomework;
 
   /// The user confirmed deleting [homework].
   final void Function(Homework homework) onDeleteHomework;
@@ -88,7 +88,9 @@ class StudiesScreen extends StatelessWidget {
     if (result == null) return;
 
     if (result.isDelete) {
-      if (existing != null) onDeleteHomework(existing);
+      if (existing != null) {
+        onDeleteHomework(existing);
+      }
       return;
     }
 
@@ -112,7 +114,9 @@ class StudiesScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
         elevation: 0,
         centerTitle: false,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        iconTheme: const IconThemeData(
+          color: AppColors.textPrimary,
+        ),
         title: const Text(
           'Studies',
           style: TextStyle(

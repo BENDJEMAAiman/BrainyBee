@@ -5,10 +5,6 @@ import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/homewo
 import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/subject_color.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-// Shade used only by this row. (We will move shades like this into AppColors
-// when we polish the UI.)
-const Color _checkBorder = Color(0xFFB9B0A4);
-
 /// One homework row: a done circle, the title, the subject and due date, and
 /// a timer button.
 ///
@@ -38,14 +34,19 @@ class HomeworkItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = homework.statusOn(today);
+
     final isDone =
         status == HomeworkStatus.doneToday ||
         status == HomeworkStatus.archived;
+
     final isMissed = status == HomeworkStatus.missed;
+
     final isDueToday =
-        status == HomeworkStatus.todo && homework.daysUntilDue(today) == 0;
+        status == HomeworkStatus.todo &&
+        homework.daysUntilDue(today) == 0;
 
     final Color dueColor;
+
     if (isMissed) {
       dueColor = AppColors.missedText;
     } else if (isDueToday) {
@@ -83,7 +84,8 @@ class HomeworkItem extends StatelessWidget {
                       color: isDone
                           ? AppColors.textSecondary
                           : AppColors.textPrimary,
-                      decoration: isDone ? TextDecoration.lineThrough : null,
+                      decoration:
+                          isDone ? TextDecoration.lineThrough : null,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -155,7 +157,7 @@ class _CheckCircle extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: isDone ? AppColors.done : Colors.transparent,
                 border: Border.all(
-                  color: isDone ? AppColors.done : _checkBorder,
+                  color: isDone ? AppColors.done : AppColors.border,
                   width: 2,
                 ),
               ),
@@ -176,14 +178,19 @@ class _CheckCircle extends StatelessWidget {
 
 /// The small colored subject label, e.g. "Math".
 class _SubjectTag extends StatelessWidget {
-  const _SubjectTag({required this.subject});
+  const _SubjectTag({
+    required this.subject,
+  });
 
   final String subject;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 8,
+        vertical: 3,
+      ),
       decoration: BoxDecoration(
         color: SubjectColors.of(subject),
         borderRadius: BorderRadius.circular(8),
@@ -202,7 +209,9 @@ class _SubjectTag extends StatelessWidget {
 
 /// The round timer button on the right.
 class _TimerButton extends StatelessWidget {
-  const _TimerButton({required this.onPressed});
+  const _TimerButton({
+    required this.onPressed,
+  });
 
   final VoidCallback onPressed;
 

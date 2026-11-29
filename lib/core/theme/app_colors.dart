@@ -64,4 +64,15 @@ class AppColors {
 
   /// Warm highlights (today, current class, streak badges).
   static const Color highlight = buttercream;
+
+  // ---------------------------------------------------------------------------
+  // Typography roles
+  // ---------------------------------------------------------------------------
+  static const Color headingLarge = textPrimary;
+  static const Color headingMedium = textPrimary;
+  static const Color textFieldLabel = textSecondary;
+  static const Color buttonPrimary = onPrimary;
+  static const Color termsText = textSecondary;
+  static const Color termsHighlight = textPrimary;
+  static const Color privacyText = textSecondary;
 }

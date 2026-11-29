@@ -1,8 +1,9 @@
+
 import 'package:flutter/material.dart';
 
 import 'package:mobile_app_project/BrainyBee/habits/model/habit_model.dart';
 import 'package:mobile_app_project/BrainyBee/habits/presentation/widgets/habit_progress.dart';
-import 'package:mobile_app_project/core/theme/bee_colors.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 const List<String> _monthNames = [
   'January',
@@ -19,15 +20,22 @@ const List<String> _monthNames = [
   'December',
 ];
 
-// Sunday first. DateTime.weekday is Monday = 1 ... Sunday = 7, so `% 7` makes
-// Sunday 0.
-const List<String> _weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// Sunday first. DateTime.weekday is Monday = 1 ... Sunday = 7.
+const List<String> _weekdayNames = [
+  'Sun',
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+];
 
-/// The month calendar: one circle per day, colored by how many habits were done
-/// that day. Tapping a day selects it.
+/// The month calendar: one circle per day, colored by habit completion.
+/// Tapping a day selects it.
 ///
 /// It owns no data and no selection. It draws what it receives and reports
-/// taps; the screen keeps the visible month and the selected day.
+/// taps; the screen keeps the visible month and selected day.
 class HabitCalendarCard extends StatelessWidget {
   const HabitCalendarCard({
     super.key,
@@ -55,7 +63,7 @@ class HabitCalendarCard extends StatelessWidget {
   final VoidCallback onPreviousMonth;
   final VoidCallback onNextMonth;
 
-  /// The user tapped the month title (the screen opens the month picker).
+  /// The user tapped the month title.
   final VoidCallback onTitleTap;
 
   /// The user tapped a day that can be selected.
@@ -66,22 +74,28 @@ class HabitCalendarCard extends StatelessWidget {
     final todayOnly = Habit.dateOnly(today);
     final selectedOnly = Habit.dateOnly(selectedDay);
     final first = DateTime(visibleMonth.year, visibleMonth.month, 1);
-    final daysInMonth = DateTime(visibleMonth.year, visibleMonth.month + 1, 0).day;
+    final daysInMonth =
+        DateTime(visibleMonth.year, visibleMonth.month + 1, 0).day;
 
-    // Sunday-first grid: how many empty cells come before the 1st?
+    // Sunday-first grid: empty cells before the first day.
     final leadingBlanks = first.weekday % 7;
     final weekCount = (leadingBlanks + daysInMonth + 6) ~/ 7;
 
     final weeks = <Widget>[];
+
     for (var week = 0; week < weekCount; week++) {
       final cells = <Widget>[];
+
       for (var column = 0; column < 7; column++) {
         final number = week * 7 + column - leadingBlanks + 1;
 
         if (number < 1 || number > daysInMonth) {
           cells.add(
             const Expanded(
-              child: AspectRatio(aspectRatio: 1, child: SizedBox()),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: SizedBox(),
+              ),
             ),
           );
           continue;
@@ -89,7 +103,9 @@ class HabitCalendarCard extends StatelessWidget {
 
         final day = DateTime(visibleMonth.year, visibleMonth.month, number);
         final progress = HabitProgress.forDay(habits, day);
-        final allDone = progress.total > 0 && progress.done == progress.total;
+
+        final allDone =
+            progress.total > 0 && progress.done == progress.total;
         final someDone = progress.done > 0 && !allDone;
         final enabled = !day.isAfter(todayOnly);
 
@@ -111,34 +127,35 @@ class HabitCalendarCard extends StatelessWidget {
           ),
         );
       }
+
       weeks.add(Row(children: cells));
     }
 
     return Material(
-      color: BeeColors.surface,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: BeeColors.fieldBorder),
+        side: BorderSide(color: AppColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ---- Month title and arrows ----
+            // Month title and navigation arrows.
             Row(
               children: [
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: BeeColors.blueSoft,
+                    color: AppColors.background,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.calendar_month_rounded,
                     size: 22,
-                    color: BeeColors.blueShadow,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -155,18 +172,18 @@ class HabitCalendarCard extends StatelessWidget {
                               '${_monthNames[visibleMonth.month - 1]} '
                               '${visibleMonth.year}',
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
-                                color: BeeColors.ink,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ),
                           const SizedBox(width: 2),
-                          const Icon(
+                          Icon(
                             Icons.expand_more_rounded,
                             size: 22,
-                            color: BeeColors.inkMuted,
+                            color: AppColors.textSecondary,
                           ),
                         ],
                       ),
@@ -187,7 +204,7 @@ class HabitCalendarCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
 
-            // ---- Weekday names ----
+            // Weekday names.
             Row(
               children: [
                 for (final name in _weekdayNames)
@@ -195,10 +212,10 @@ class HabitCalendarCard extends StatelessWidget {
                     child: Center(
                       child: Text(
                         name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: BeeColors.inkMuted,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -207,21 +224,27 @@ class HabitCalendarCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
 
-            // ---- The days ----
+            // Calendar days.
             ...weeks,
             const SizedBox(height: 8),
 
-            // ---- What the colors mean ----
-            const Row(
+            // Calendar legend.
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _LegendDot(color: BeeColors.greenSoft, label: 'All done'),
-                SizedBox(width: 16),
-                _LegendDot(color: BeeColors.amberSoft, label: 'Some done'),
-                SizedBox(width: 16),
+                _LegendDot(
+                  color: AppColors.done,
+                  label: 'All done',
+                ),
+                const SizedBox(width: 16),
+                _LegendDot(
+                  color: AppColors.buttercreamSoft,
+                  label: 'Some done',
+                ),
+                const SizedBox(width: 16),
                 _LegendDot(
                   color: Colors.transparent,
-                  ringColor: BeeColors.blue,
+                  ringColor: AppColors.primary,
                   label: 'Today',
                 ),
               ],
@@ -233,7 +256,7 @@ class HabitCalendarCard extends StatelessWidget {
   }
 }
 
-/// A round "<" or ">" button. Greyed out when [onPressed] is null.
+/// A round previous/next month button.
 class _ArrowButton extends StatelessWidget {
   const _ArrowButton({
     required this.icon,
@@ -251,8 +274,8 @@ class _ArrowButton extends StatelessWidget {
       tooltip: tooltip,
       onPressed: onPressed,
       icon: Icon(icon, size: 26),
-      color: BeeColors.ink,
-      disabledColor: BeeColors.fieldBorder,
+      color: AppColors.textPrimary,
+      disabledColor: AppColors.border,
       visualDensity: VisualDensity.compact,
     );
   }
@@ -287,24 +310,24 @@ class _DayCell extends StatelessWidget {
     final FontWeight weight;
 
     if (isSelected) {
-      background = BeeColors.amber;
-      textColor = BeeColors.ink;
+      background = AppColors.buttercream;
+      textColor = AppColors.textPrimary;
       weight = FontWeight.w800;
     } else if (!enabled) {
       background = Colors.transparent;
-      textColor = BeeColors.hint;
+      textColor = AppColors.textSecondary;
       weight = FontWeight.w500;
     } else if (allDone) {
-      background = BeeColors.greenSoft;
-      textColor = BeeColors.greenInk;
+      background = AppColors.done;
+      textColor = AppColors.doneText;
       weight = FontWeight.w800;
     } else if (someDone) {
-      background = BeeColors.amberSoft;
-      textColor = BeeColors.ink;
+      background = AppColors.buttercreamSoft;
+      textColor = AppColors.textPrimary;
       weight = FontWeight.w700;
     } else {
       background = Colors.transparent;
-      textColor = BeeColors.ink;
+      textColor = AppColors.textPrimary;
       weight = FontWeight.w600;
     }
 
@@ -327,7 +350,7 @@ class _DayCell extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: background,
                 border: Border.all(
-                  color: isToday ? BeeColors.blue : Colors.transparent,
+                  color: isToday ? AppColors.primary : Colors.transparent,
                   width: 2,
                 ),
               ),
@@ -377,7 +400,10 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: BeeColors.inkMuted),
+          style: TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+          ),
         ),
       ],
     );

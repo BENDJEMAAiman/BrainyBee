@@ -1,6 +1,7 @@
+
 import 'package:flutter/material.dart';
 
-import 'package:mobile_app_project/core/theme/bee_colors.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 /// Gives every subject a color from the palette, based only on its name.
 ///
@@ -11,24 +12,25 @@ class SubjectColors {
   SubjectColors._();
 
   static const List<Color> _palette = [
-    BeeColors.amberSoft,
-    BeeColors.blueSoft,
-    BeeColors.greenSoft,
-    BeeColors.orangeSoft,
-    BeeColors.redSoft,
+    AppColors.buttercreamSoft,
+    AppColors.morningSky,
+    AppColors.oliveGroveSoft,
+    AppColors.canyonSoft,
+    AppColors.missed,
   ];
 
   static Color of(String subject) {
     final name = subject.trim().toLowerCase();
-    if (name.isEmpty) return BeeColors.amberSoft;
+    if (name.isEmpty) return AppColors.buttercreamSoft;
 
-    // A tiny hash written by hand. (Dart's own String.hashCode is not
-    // guaranteed to be the same between app runs, which would make colors
-    // change.) `& 0x7fffffff` keeps the number positive.
+    // A tiny hash written by hand. Dart's String.hashCode is not guaranteed
+    // to be the same between app runs.
     var hash = 0;
+
     for (final unit in name.codeUnits) {
       hash = (hash * 31 + unit) & 0x7fffffff;
     }
+
     return _palette[hash % _palette.length];
   }
 }

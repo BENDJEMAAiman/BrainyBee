@@ -4,8 +4,6 @@ import 'package:mobile_app_project/BrainyBee/hub/model/hub_summary.dart';
 import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/subject_color.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-/// The Habits card on the main page: today's progress, and a tap to open the
-/// Habits page.
 class HabitsHubCard extends StatelessWidget {
   const HabitsHubCard({
     super.key,
@@ -20,41 +18,70 @@ class HabitsHubCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final progress = total == 0 ? 0.0 : (done / total).clamp(0.0, 1.0);
+
     return _HubCardShell(
-      icon: Icons.checklist_rounded,
+      icon: Icons.check_circle_rounded,
       iconBackground: AppColors.oliveGroveSoft,
       title: 'Habits',
+      subtitle: 'Your daily progress',
       onTap: onTap,
       child: total == 0
           ? const Text(
               'No habits yet. Tap to add your first one.',
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: AppColors.textSecondary,
+              ),
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  done == total
-                      ? 'All habits done today!'
-                      : '$done of $total done today',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '$done',
+                      style: const TextStyle(
+                        fontSize: 28,
+                        height: 1,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 2),
+                      child: Text(
+                        '/ $total completed',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${(progress * 100).round()}%',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.doneText,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(20),
                   child: TweenAnimationBuilder<double>(
-                    // The bar glides to its new length instead of jumping.
-                    tween: Tween<double>(end: done / total),
+                    tween: Tween<double>(end: progress),
                     duration: const Duration(milliseconds: 400),
                     curve: Curves.easeOut,
                     builder: (context, value, _) {
                       return LinearProgressIndicator(
                         value: value,
-                        minHeight: 10,
+                        minHeight: 11,
                         backgroundColor: AppColors.oliveGroveSoft,
                         valueColor: const AlwaysStoppedAnimation<Color>(
                           AppColors.done,
@@ -63,16 +90,22 @@ class HabitsHubCard extends StatelessWidget {
                     },
                   ),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  done == total
+                      ? 'Amazing! All habits done today!'
+                      : '$done of $total habits done today',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
     );
   }
 }
 
-/// The Studies card on the main page: the current or next class, how much
-/// homework is due today, and a tap to open the Studies page.
-///
-/// (Late homework is not shown here: the "Latest updates" block says it.)
 class StudiesHubCard extends StatelessWidget {
   const StudiesHubCard({
     super.key,
@@ -87,12 +120,17 @@ class StudiesHubCard extends StatelessWidget {
 
   Widget _buildClassRow() {
     final next = upcomingClass;
+
     if (next == null) {
       return const _InfoRow(
         icon: Icons.schedule_rounded,
         child: Text(
           'Fill in your timetable to see your next class.',
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.4,
+            color: AppColors.textSecondary,
+          ),
         ),
       );
     }
@@ -101,15 +139,15 @@ class StudiesHubCard extends StatelessWidget {
       icon: Icons.schedule_rounded,
       child: Wrap(
         spacing: 8,
-        runSpacing: 4,
+        runSpacing: 5,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           _SubjectTag(subject: next.subject),
           Text(
             next.whenText,
             style: TextStyle(
-              fontSize: 14,
-              fontWeight: next.isNow ? FontWeight.w800 : FontWeight.w500,
+              fontSize: 13,
+              fontWeight: next.isNow ? FontWeight.w800 : FontWeight.w600,
               color: next.isNow
                   ? AppColors.textPrimary
                   : AppColors.textSecondary,
@@ -126,7 +164,10 @@ class StudiesHubCard extends StatelessWidget {
         icon: Icons.check_circle_outline_rounded,
         child: Text(
           'No homework due today',
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(
+            fontSize: 13,
+            color: AppColors.textSecondary,
+          ),
         ),
       );
     }
@@ -134,10 +175,10 @@ class StudiesHubCard extends StatelessWidget {
     return _InfoRow(
       icon: Icons.assignment_outlined,
       child: Text(
-        '$homeworkDueToday due today',
+        '$homeworkDueToday homework ${homeworkDueToday == 1 ? 'task' : 'tasks'} due today',
         style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontSize: 13,
+          fontWeight: FontWeight.w800,
           color: AppColors.textPrimary,
         ),
       ),
@@ -150,12 +191,15 @@ class StudiesHubCard extends StatelessWidget {
       icon: Icons.menu_book_rounded,
       iconBackground: AppColors.morningSkySoft,
       title: 'Studies',
+      subtitle: 'Classes and homework',
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildClassRow(),
-          const SizedBox(height: 10),
+          const SizedBox(height: 13),
+          Container(height: 1, color: AppColors.border),
+          const SizedBox(height: 13),
           _buildHomeworkRow(),
         ],
       ),
@@ -163,7 +207,6 @@ class StudiesHubCard extends StatelessWidget {
   }
 }
 
-/// The Focus timer card on the main page, with a "Start focus" button.
 class FocusHubCard extends StatelessWidget {
   const FocusHubCard({super.key, required this.onStart});
 
@@ -172,29 +215,37 @@ class FocusHubCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _HubCardShell(
-      icon: Icons.timer_outlined,
+      icon: Icons.timer_rounded,
       iconBackground: AppColors.buttercreamSoft,
       title: 'Focus timer',
+      subtitle: 'Make time for what matters',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
             'Pick a duration and study without distractions.',
-            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.4,
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 14),
           ElevatedButton.icon(
             onPressed: onStart,
-            icon: const Icon(Icons.play_arrow_rounded, size: 24),
+            icon: const Icon(Icons.play_arrow_rounded, size: 22),
             label: const Text(
               'Start focus',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: AppColors.onPrimary,
               elevation: 0,
-              minimumSize: const Size.fromHeight(52),
+              minimumSize: const Size.fromHeight(48),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -206,31 +257,30 @@ class FocusHubCard extends StatelessWidget {
   }
 }
 
-/// The shared look of every card: a round icon, a title, and the content. If
-/// [onTap] is given the whole card is tappable and shows an arrow.
 class _HubCardShell extends StatelessWidget {
   const _HubCardShell({
     required this.icon,
     required this.iconBackground,
     required this.title,
     required this.child,
+    this.subtitle,
     this.onTap,
   });
 
   final IconData icon;
   final Color iconBackground;
   final String title;
+  final String? subtitle;
   final Widget child;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    // A Material so the tap ripple shows.
     return Material(
       color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         side: const BorderSide(color: AppColors.border),
       ),
       child: InkWell(
@@ -243,33 +293,53 @@ class _HubCardShell extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 42,
+                    height: 42,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
                       color: iconBackground,
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(icon, size: 24, color: AppColors.textPrimary),
+                    child: Icon(
+                      icon,
+                      size: 22,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle!,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   if (onTap != null)
                     const Icon(
-                      Icons.chevron_right_rounded,
+                      Icons.arrow_forward_ios_rounded,
+                      size: 15,
                       color: AppColors.textSecondary,
                     ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               child,
             ],
           ),
@@ -279,8 +349,6 @@ class _HubCardShell extends StatelessWidget {
   }
 }
 
-/// A small icon followed by some content, used for the lines of the Studies
-/// card.
 class _InfoRow extends StatelessWidget {
   const _InfoRow({required this.icon, required this.child});
 
@@ -292,7 +360,7 @@ class _InfoRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 20, color: AppColors.textSecondary),
+        Icon(icon, size: 19, color: AppColors.textSecondary),
         const SizedBox(width: 10),
         Expanded(child: child),
       ],
@@ -300,7 +368,6 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-/// The small colored subject label, e.g. "Math".
 class _SubjectTag extends StatelessWidget {
   const _SubjectTag({required this.subject});
 
@@ -309,16 +376,16 @@ class _SubjectTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: SubjectColors.of(subject),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(9),
       ),
       child: Text(
         subject,
         style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
           color: AppColors.textPrimary,
         ),
       ),

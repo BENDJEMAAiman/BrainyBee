@@ -8,8 +8,7 @@ import 'package:mobile_app_project/BrainyBee/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/studies/presentation/studies_screen.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-/// The Studies page, fully working. Use THIS widget wherever the page appears
-/// (later, in the router).
+/// The Studies page, fully working. Use THIS widget wherever the page appears.
 ///
 /// It creates the [StudiesCubit], gives it the [repository], and connects the
 /// Cubit's state to the plain [StudiesScreen].
@@ -30,13 +29,17 @@ class StudiesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<StudiesCubit>(
       create: (_) => StudiesCubit(repository: repository)..start(),
-      child: _StudiesView(onStartTimer: onStartTimer),
+      child: _StudiesView(
+        onStartTimer: onStartTimer,
+      ),
     );
   }
 }
 
 class _StudiesView extends StatefulWidget {
-  const _StudiesView({required this.onStartTimer});
+  const _StudiesView({
+    required this.onStartTimer,
+  });
 
   final void Function(Homework homework) onStartTimer;
 
@@ -76,7 +79,11 @@ class _StudiesViewState extends State<_StudiesView>
       listener: (context, state) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage!),
+            ),
+          );
       },
       builder: (context, state) {
         switch (state.status) {
@@ -84,7 +91,9 @@ class _StudiesViewState extends State<_StudiesView>
             return const Scaffold(
               backgroundColor: AppColors.background,
               body: Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+                child: CircularProgressIndicator(
+                  color: AppColors.primary,
+                ),
               ),
             );
 
@@ -134,8 +143,10 @@ class _StudiesViewState extends State<_StudiesView>
                 subject: data.subject,
                 dueDate: data.dueDate,
               ),
-              onDeleteHomework: (homework) => cubit.deleteHomework(homework.id),
-              onToggleHomework: (homework) => cubit.toggleHomework(homework.id),
+              onDeleteHomework: (homework) =>
+                  cubit.deleteHomework(homework.id),
+              onToggleHomework: (homework) =>
+                  cubit.toggleHomework(homework.id),
               onStartTimer: widget.onStartTimer,
             );
         }

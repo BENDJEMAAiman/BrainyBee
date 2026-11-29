@@ -4,12 +4,8 @@ import 'package:mobile_app_project/BrainyBee/hub/model/hub_stats.dart';
 import 'package:mobile_app_project/BrainyBee/hub/presentation/widgets/stats_charts.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-// Weekday letters, Sunday first. DateTime.weekday is Monday = 1 ... Sunday = 7,
-// so `% 7` makes Sunday 0.
 const List<String> _weekdayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-/// The "Your week" card: charts for the habits and for the homework of the
-/// last 7 days. A section is left out when it has nothing to show.
 class HubStatsCard extends StatelessWidget {
   const HubStatsCard({super.key, required this.stats});
 
@@ -22,8 +18,9 @@ class HubStatsCard extends StatelessWidget {
 
     return Material(
       color: AppColors.surface,
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         side: const BorderSide(color: AppColors.border),
       ),
       child: Padding(
@@ -31,34 +28,11 @@ class HubStatsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Your week',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-                Text(
-                  'Last 7 days',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
             if (habits != null) _HabitsSection(stats: habits),
 
             if (habits != null && homework != null)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 18),
+                padding: EdgeInsets.symmetric(vertical: 20),
                 child: Divider(height: 1, color: AppColors.border),
               ),
 
@@ -79,7 +53,6 @@ class _HabitsSection extends StatelessWidget {
 
   final HabitStats stats;
 
-  /// How many habits the "By habit" chart lists.
   static const int _maxRates = 5;
 
   @override
@@ -103,8 +76,11 @@ class _HabitsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle(icon: Icons.checklist_rounded, text: 'Habits'),
-        const SizedBox(height: 10),
+        const _SectionTitle(
+          icon: Icons.check_circle_rounded,
+          text: 'Habits',
+        ),
+        const SizedBox(height: 14),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -126,15 +102,18 @@ class _HabitsSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
         const _ChartTitle('Daily completion'),
-        const SizedBox(height: 10),
-        StatsBarChart(items: dayItems, maxValue: 100, barColor: AppColors.done),
-
+        const SizedBox(height: 12),
+        StatsBarChart(
+          items: dayItems,
+          maxValue: 100,
+          barColor: AppColors.done,
+        ),
         if (shownRates.isNotEmpty) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
           const _ChartTitle('By habit'),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           StatsRateBars(
             barColor: AppColors.done,
             items: [
@@ -148,11 +127,14 @@ class _HabitsSection extends StatelessWidget {
           ),
           if (hiddenRates > 0)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: 9),
               child: Text(
-                hiddenRates == 1 ? '+1 more habit' : '+$hiddenRates more habits',
+                hiddenRates == 1
+                    ? '+1 more habit'
+                    : '+$hiddenRates more habits',
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -193,8 +175,11 @@ class _HomeworkSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle(icon: Icons.menu_book_rounded, text: 'Homework'),
-        const SizedBox(height: 10),
+        const _SectionTitle(
+          icon: Icons.menu_book_rounded,
+          text: 'Homework',
+        ),
+        const SizedBox(height: 14),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -223,22 +208,24 @@ class _HomeworkSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
         const _ChartTitle('Done per day'),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         StatsBarChart(
           items: dayItems,
-          // At least 3, so a single finished task does not fill a whole bar.
           maxValue: maxCount < 3 ? 3 : maxCount.toDouble(),
           barColor: AppColors.done,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
         const _ChartTitle('Status'),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         if (stats.total == 0)
           const Text(
             'No recent homework.',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
           )
         else
           StatsDonut(
@@ -268,11 +255,14 @@ class _HomeworkSection extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Small pieces shared by both sections
+// Shared components
 // ---------------------------------------------------------------------------
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.icon, required this.text});
+  const _SectionTitle({
+    required this.icon,
+    required this.text,
+  });
 
   final IconData icon;
   final String text;
@@ -281,13 +271,25 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppColors.textPrimary),
-        const SizedBox(width: 8),
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: AppColors.buttercreamSoft,
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Icon(
+            icon,
+            size: 19,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(width: 10),
         Text(
           text,
           style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
             color: AppColors.textPrimary,
           ),
         ),
@@ -306,15 +308,14 @@ class _ChartTitle extends StatelessWidget {
     return Text(
       text,
       style: const TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
+        fontSize: 12,
+        fontWeight: FontWeight.w800,
         color: AppColors.textSecondary,
       ),
     );
   }
 }
 
-/// A small rounded label with a bold value, e.g. "Average 71%".
 class _StatPill extends StatelessWidget {
   const _StatPill({
     required this.label,
@@ -334,27 +335,32 @@ class _StatPill extends StatelessWidget {
       label: '$label: $value',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 11,
+          vertical: 9,
+        ),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(13),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               label,
               style: const TextStyle(
-                fontSize: 12.5,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(height: 3),
             Text(
               value,
               style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
                 color: valueColor,
               ),
             ),

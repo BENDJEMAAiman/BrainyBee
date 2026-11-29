@@ -1,19 +1,19 @@
+
 import 'package:flutter/material.dart';
 
 import 'package:mobile_app_project/BrainyBee/habits/model/habit_model.dart';
 import 'package:mobile_app_project/BrainyBee/habits/presentation/widgets/habit_calender_card.dart';
-
 import 'package:mobile_app_project/BrainyBee/habits/presentation/widgets/habit_form_sheet.dart';
 import 'package:mobile_app_project/BrainyBee/habits/presentation/widgets/habits_day_list.dart';
 import 'package:mobile_app_project/BrainyBee/habits/presentation/widgets/month_picker_sheet.dart';
-import 'package:mobile_app_project/core/theme/bee_colors.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 /// The Habits page: a month calendar, and under it the habits of the selected
 /// day with a round check each.
 ///
 /// This screen owns NO habit data. It draws the [habits] it receives and
 /// reports what the user did through the callbacks. It only remembers which
-/// month is shown and which day is selected, because those are purely visual.
+/// month is shown and which day is selected.
 class HabitsScreen extends StatefulWidget {
   const HabitsScreen({
     super.key,
@@ -28,16 +28,9 @@ class HabitsScreen extends StatefulWidget {
   final List<Habit> habits;
   final DateTime today;
 
-  /// A day of [habit] was marked done ([done] = true) or undone.
   final void Function(Habit habit, DateTime day, bool done) onDayToggled;
-
-  /// The user filled in the "new habit" form.
   final void Function(String name, String iconKey) onAddHabit;
-
-  /// The user saved changes to [habit] in the edit form.
   final void Function(Habit habit, String name, String iconKey) onEditHabit;
-
-  /// The user confirmed deleting [habit].
   final void Function(Habit habit) onDeleteHabit;
 
   @override
@@ -61,22 +54,26 @@ class _HabitsScreenState extends State<HabitsScreen> {
   /// The first month the user can go back to: the month of the oldest habit.
   DateTime get _earliestMonth {
     DateTime? earliest;
+
     for (final habit in widget.habits) {
       final created = Habit.dateOnly(habit.createdAt);
-      if (earliest == null || created.isBefore(earliest)) earliest = created;
+      if (earliest == null || created.isBefore(earliest)) {
+        earliest = created;
+      }
     }
+
     if (earliest == null) return _currentMonth;
 
     final month = DateTime(earliest.year, earliest.month);
     return month.isAfter(_currentMonth) ? _currentMonth : month;
   }
 
-  /// The day to select when a month is opened: today for the current month,
-  /// otherwise the last day of that month.
+  /// The day to select when a month is opened.
   DateTime _defaultDayFor(DateTime month) {
     if (month.year == _today.year && month.month == _today.month) {
       return _today;
     }
+
     return DateTime(month.year, month.month + 1, 0);
   }
 
@@ -94,11 +91,13 @@ class _HabitsScreenState extends State<HabitsScreen> {
       earliestMonth: _earliestMonth,
       latestMonth: _currentMonth,
     );
+
     if (picked != null) _goToMonth(picked);
   }
 
   Future<void> _openAddSheet() async {
     final data = await showHabitFormSheet(context);
+
     if (data != null) {
       widget.onAddHabit(data.name, data.iconKey);
     }
@@ -107,8 +106,12 @@ class _HabitsScreenState extends State<HabitsScreen> {
   Future<void> _openEditSheet(Habit habit) async {
     final data = await showHabitFormSheet(
       context,
-      initial: HabitFormData(name: habit.name, iconKey: habit.iconKey),
+      initial: HabitFormData(
+        name: habit.name,
+        iconKey: habit.iconKey,
+      ),
     );
+
     if (data != null) {
       widget.onEditHabit(habit, data.name, data.iconKey);
     }
@@ -119,31 +122,33 @@ class _HabitsScreenState extends State<HabitsScreen> {
     final earliest = _earliestMonth;
     final latest = _currentMonth;
 
-    // Keep what is shown inside the allowed range (for example after the
-    // oldest habit was deleted), and keep the selected day inside the month.
+    // Keep the displayed month inside the allowed range.
     var month = _visibleMonth;
+
     if (month.isBefore(earliest)) month = earliest;
     if (month.isAfter(latest)) month = latest;
 
+    // Keep the selected day inside the displayed month.
     var selected = _selectedDay;
+
     if (selected.year != month.year || selected.month != month.month) {
       selected = _defaultDayFor(month);
     }
+
     if (selected.isAfter(_today)) selected = _today;
 
     final canPop = Navigator.of(context).canPop();
 
     return Scaffold(
-      backgroundColor: BeeColors.pageBackground,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            // Keeps the layout tidy on wide screens (e.g. Chrome).
             constraints: const BoxConstraints(maxWidth: 480),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
-                // ---- Header ----
+                // Header.
                 Row(
                   children: [
                     if (canPop) ...[
@@ -152,7 +157,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
                       ),
                       const SizedBox(width: 12),
                     ],
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -161,14 +166,14 @@ class _HabitsScreenState extends State<HabitsScreen> {
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.w800,
-                              color: BeeColors.ink,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           Text(
                             'Small steps. Big buzz.',
                             style: TextStyle(
                               fontSize: 14,
-                              color: BeeColors.inkMuted,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -178,7 +183,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ---- Calendar ----
+                // Calendar.
                 HabitCalendarCard(
                   habits: widget.habits,
                   visibleMonth: month,
@@ -191,14 +196,16 @@ class _HabitsScreenState extends State<HabitsScreen> {
                   onNextMonth: () =>
                       _goToMonth(DateTime(month.year, month.month + 1)),
                   onTitleTap: () => _pickMonth(month),
-                  onDaySelected: (day) => setState(() {
-                    _visibleMonth = DateTime(day.year, day.month);
-                    _selectedDay = day;
-                  }),
+                  onDaySelected: (day) {
+                    setState(() {
+                      _visibleMonth = DateTime(day.year, day.month);
+                      _selectedDay = day;
+                    });
+                  },
                 ),
                 const SizedBox(height: 16),
 
-                // ---- Habits of the selected day ----
+                // Habits of the selected day.
                 HabitDayList(
                   habits: widget.habits,
                   selectedDay: selected,
@@ -237,13 +244,13 @@ class _BackButton extends StatelessWidget {
           height: 44,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: BeeColors.surface,
-            border: Border.all(color: BeeColors.fieldBorder),
+            color: AppColors.surface,
+            border: Border.all(color: AppColors.border),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.arrow_back_rounded,
             size: 22,
-            color: BeeColors.ink,
+            color: AppColors.textPrimary,
           ),
         ),
       ),

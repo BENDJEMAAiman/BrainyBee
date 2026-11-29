@@ -4,11 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_app_project/BrainyBee/habits/data/local_habit_repository.dart';
 import 'package:mobile_app_project/BrainyBee/hub/tasks_routes.dart';
 import 'package:mobile_app_project/BrainyBee/studies/data/local_studies_resposiotry.dart';
-
 import 'package:mobile_app_project/BrainyBee/timer/data/local_timer_repository.dart';
 import 'package:mobile_app_project/app/demo_data.dart';
-import 'package:mobile_app_project/core/theme/bee_colors.dart';
-
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 /// LOCAL TEST ENTRY POINT (not part of the feature, not meant to be merged).
 /// Run it with:
@@ -51,7 +49,9 @@ Future<void> main() async {
 }
 
 class _DevApp extends StatelessWidget {
-  const _DevApp({required this.router});
+  const _DevApp({
+    required this.router,
+  });
 
   final RouterConfig<Object> router;
 
@@ -63,8 +63,18 @@ class _DevApp extends StatelessWidget {
       routerConfig: router,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: BeeColors.amber),
-        scaffoldBackgroundColor: BeeColors.skyBackground,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          surface: AppColors.surface,
+        ),
+        scaffoldBackgroundColor: AppColors.background,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+        ),
       ),
     );
   }

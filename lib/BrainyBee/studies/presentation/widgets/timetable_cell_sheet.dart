@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/subject_color.dart';
@@ -5,10 +6,10 @@ import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 /// Opens the cell editor from the bottom of the screen.
 ///
-/// What it returns:
-/// - a text    -> the user pressed Save: put this text in the cell
-/// - '' (empty) -> the user pressed Clear: empty the cell
-/// - null      -> the user closed the sheet: change nothing
+/// Returns:
+/// - text: user pressed Save
+/// - empty string: user pressed Clear
+/// - null: user closed the sheet without changing anything
 Future<String?> showTimetableCellSheet(
   BuildContext context, {
   required String title,
@@ -17,10 +18,12 @@ Future<String?> showTimetableCellSheet(
 }) {
   return showModalBottomSheet<String>(
     context: context,
-    isScrollControlled: true, // lets the sheet rise above the keyboard
+    isScrollControlled: true,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(24),
+      ),
     ),
     builder: (_) => _TimetableCellSheet(
       title: title,
@@ -66,7 +69,9 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
   void _pickSuggestion(String subject) {
     setState(() {
       _controller.text = subject;
-      _controller.selection = TextSelection.collapsed(offset: subject.length);
+      _controller.selection = TextSelection.collapsed(
+        offset: subject.length,
+      );
     });
   }
 
@@ -80,8 +85,9 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      // Moves the sheet up when the keyboard opens.
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
@@ -89,7 +95,7 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Small grab handle at the top of the sheet.
+              // Grab handle.
               Center(
                 child: Container(
                   width: 40,
@@ -101,9 +107,10 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                 ),
               ),
               const SizedBox(height: 16),
+
               Text(
                 widget.title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -111,7 +118,7 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
               ),
               const SizedBox(height: 16),
 
-              // ---- Subject text ----
+              // Subject text field.
               TextField(
                 controller: _controller,
                 autofocus: true,
@@ -121,13 +128,15 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                 cursorColor: AppColors.primary,
                 onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _save(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   color: AppColors.textPrimary,
                 ),
                 decoration: InputDecoration(
                   hintText: 'e.g. Math',
-                  hintStyle: const TextStyle(color: AppColors.textSecondary),
+                  hintStyle: TextStyle(
+                    color: AppColors.textSecondary,
+                  ),
                   counterText: '',
                   filled: true,
                   fillColor: AppColors.background,
@@ -141,7 +150,7 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: AppColors.primary,
                       width: 2,
                     ),
@@ -149,10 +158,10 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                 ),
               ),
 
-              // ---- Subjects already used in the table ----
+              // Previously used subjects.
               if (widget.suggestions.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Your subjects',
                   style: TextStyle(
                     fontSize: 13,
@@ -175,7 +184,7 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
               ],
               const SizedBox(height: 22),
 
-              // ---- Buttons ----
+              // Buttons.
               Row(
                 children: [
                   if (_hasInitial) ...[
@@ -184,7 +193,7 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                         onPressed: _clear,
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.textPrimary,
-                          side: const BorderSide(color: AppColors.border),
+                          side: BorderSide(color: AppColors.border),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -235,9 +244,12 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
   }
 }
 
-/// A tappable subject in the "Your subjects" list, in the subject's color.
+/// A tappable subject in the "Your subjects" list.
 class _SubjectChip extends StatelessWidget {
-  const _SubjectChip({required this.subject, required this.onTap});
+  const _SubjectChip({
+    required this.subject,
+    required this.onTap,
+  });
 
   final String subject;
   final VoidCallback onTap;
@@ -251,14 +263,17 @@ class _SubjectChip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 8,
+          ),
           decoration: BoxDecoration(
             color: SubjectColors.of(subject),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             subject,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,

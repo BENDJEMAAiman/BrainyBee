@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'package:mobile_app_project/core/theme/bee_colors.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 /// How one habit icon looks: the icon, its color and its tinted background.
 class HabitIconStyle {
   const HabitIconStyle({
     required this.icon,
     required this.background,
-    this.foreground = BeeColors.ink,
+    this.foreground = AppColors.textPrimary,
   });
 
   final IconData icon;
@@ -24,40 +24,40 @@ class HabitIcons {
 
   static const HabitIconStyle _fallback = HabitIconStyle(
     icon: Icons.check_circle_outline_rounded,
-    background: BeeColors.amberSoft,
-    foreground: BeeColors.orange,
+    background: AppColors.background,
+    foreground: AppColors.primary,
   );
 
   static const Map<String, HabitIconStyle> _styles = {
     'water': HabitIconStyle(
       icon: Icons.water_drop_rounded,
-      background: BeeColors.blueSoft,
-      foreground: BeeColors.blue,
+      background: AppColors.background,
+      foreground: AppColors.studies,
     ),
     'sleep': HabitIconStyle(
       icon: Icons.bedtime_rounded,
-      background: BeeColors.blueSoft,
-      foreground: BeeColors.blueShadow,
+      background: AppColors.background,
+      foreground: AppColors.studies,
     ),
     'exercise': HabitIconStyle(
       icon: Icons.fitness_center_rounded,
-      background: BeeColors.orangeSoft,
-      foreground: BeeColors.orange,
+      background: AppColors.background,
+      foreground: AppColors.primary,
     ),
     'read': HabitIconStyle(
       icon: Icons.menu_book_rounded,
-      background: BeeColors.amberSoft,
-      foreground: BeeColors.amberShadow,
+      background: AppColors.buttercreamSoft,
+      foreground: AppColors.textPrimary,
     ),
     'teeth': HabitIconStyle(
       icon: Icons.clean_hands_rounded,
-      background: BeeColors.blueSoft,
-      foreground: BeeColors.blue,
+      background: AppColors.background,
+      foreground: AppColors.studies,
     ),
     'meditate': HabitIconStyle(
       icon: Icons.self_improvement_rounded,
-      background: BeeColors.greenSoft,
-      foreground: BeeColors.greenShadow,
+      background: AppColors.oliveGroveSoft,
+      foreground: AppColors.done,
     ),
   };
 

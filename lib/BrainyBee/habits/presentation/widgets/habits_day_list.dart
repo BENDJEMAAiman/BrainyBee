@@ -2,9 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'package:mobile_app_project/BrainyBee/habits/model/habit_model.dart';
 import 'package:mobile_app_project/BrainyBee/habits/presentation/widgets/habit_icons.dart';
-import 'package:mobile_app_project/core/theme/bee_colors.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-const List<String> _weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const List<String> _weekdayNames = [
+  'Sun',
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+];
+
 const List<String> _monthNames = [
   'Jan',
   'Feb',
@@ -22,11 +31,6 @@ const List<String> _monthNames = [
 
 enum _RowAction { edit, delete }
 
-/// "Your Habits" for the selected day: a row per habit with a round check, and
-/// an Add button.
-///
-/// It owns no data. It reports what the user did through the callbacks. It asks
-/// for confirmation before a delete, and only reports it once confirmed.
 class HabitDayList extends StatelessWidget {
   const HabitDayList({
     super.key,
@@ -43,57 +47,62 @@ class HabitDayList extends StatelessWidget {
   final DateTime selectedDay;
   final DateTime today;
 
-  /// The user tapped the check of [habit]. [done] is the NEW state.
   final void Function(Habit habit, bool done) onToggle;
-
-  /// The user pressed "Add".
   final VoidCallback onAdd;
-
-  /// The user chose "Edit" for [habit].
   final void Function(Habit habit) onEdit;
-
-  /// The user confirmed deleting [habit].
   final void Function(Habit habit) onDelete;
 
   Future<void> _confirmDelete(BuildContext context, Habit habit) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: BeeColors.surface,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+        ),
         title: Text(
           'Delete "${habit.name}"?',
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: BeeColors.ink,
+            color: AppColors.textPrimary,
           ),
         ),
         content: const Text(
           'This permanently deletes the habit and all of its progress. '
           'This cannot be undone.',
-          style: TextStyle(color: BeeColors.inkMuted),
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.5,
+            color: AppColors.textSecondary,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            style: TextButton.styleFrom(foregroundColor: BeeColors.inkMuted),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textSecondary,
+            ),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: BeeColors.red,
+              backgroundColor: AppColors.missed,
               foregroundColor: Colors.white,
               elevation: 0,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 11,
+              ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
             child: const Text(
               'Delete',
-              style: TextStyle(fontWeight: FontWeight.w700),
+              style: TextStyle(fontWeight: FontWeight.w800),
             ),
           ),
         ],
@@ -111,30 +120,34 @@ class HabitDayList extends StatelessWidget {
     final todayOnly = Habit.dateOnly(today);
     final isToday = day == todayOnly;
 
-    // A habit does not exist on the days before it was created.
-    final visible = habits.where((habit) => !habit.isBeforeCreation(day)).toList();
+    final visible = habits
+        .where((habit) => !habit.isBeforeCreation(day))
+        .toList();
+
     final doneCount = visible.where((habit) => habit.isDoneOn(day)).length;
 
     final dateText =
         '${_weekdayNames[day.weekday % 7]}, ${day.day} '
         '${_monthNames[day.month - 1]}';
+
     final dayLabel = isToday ? 'Today · $dateText' : dateText;
+
     final subtitle = visible.isEmpty
         ? dayLabel
         : '$dayLabel · $doneCount of ${visible.length} done';
 
     return Material(
-      color: BeeColors.surface,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: BeeColors.fieldBorder),
+        side: const BorderSide(color: AppColors.border),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ---- Title, day and Add button ----
             Row(
               children: [
                 Expanded(
@@ -144,44 +157,48 @@ class HabitDayList extends StatelessWidget {
                       const Text(
                         'Your Habits',
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: 19,
                           fontWeight: FontWeight.w800,
-                          color: BeeColors.ink,
+                          color: AppColors.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
                         subtitle,
                         style: const TextStyle(
-                          fontSize: 13,
-                          color: BeeColors.inkMuted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: onAdd,
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const Icon(Icons.add_rounded, size: 19),
                   label: const Text(
                     'Add',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: BeeColors.amber,
-                    foregroundColor: BeeColors.ink,
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.onPrimary,
                     elevation: 0,
-                    minimumSize: const Size(0, 38),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(22),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-
+            const SizedBox(height: 12),
             if (habits.isEmpty)
               const _EmptyMessage(
                 title: 'No habits yet',
@@ -198,7 +215,9 @@ class HabitDayList extends StatelessWidget {
                   key: ValueKey(visible[i].id),
                   habit: visible[i],
                   isDone: visible[i].isDoneOn(day),
-                  streak: isToday ? visible[i].currentStreak(todayOnly) : 0,
+                  streak: isToday
+                      ? visible[i].currentStreak(todayOnly)
+                      : 0,
                   onToggle: () =>
                       onToggle(visible[i], !visible[i].isDoneOn(day)),
                   onMenuAction: (action) {
@@ -210,7 +229,11 @@ class HabitDayList extends StatelessWidget {
                   },
                 ),
                 if (i < visible.length - 1)
-                  const Divider(height: 1, color: BeeColors.fieldBorder),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.border,
+                  ),
               ],
           ],
         ),
@@ -231,8 +254,6 @@ class _HabitRow extends StatelessWidget {
 
   final Habit habit;
   final bool isDone;
-
-  /// The current streak, or 0 to hide it (it is only shown for today).
   final int streak;
   final VoidCallback onToggle;
   final void Function(_RowAction action) onMenuAction;
@@ -242,7 +263,7 @@ class _HabitRow extends StatelessWidget {
     final style = HabitIcons.styleFor(habit.iconKey);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 11),
       child: Row(
         children: [
           Container(
@@ -252,7 +273,11 @@ class _HabitRow extends StatelessWidget {
               shape: BoxShape.circle,
               color: style.background,
             ),
-            child: Icon(style.icon, size: 24, color: style.foreground),
+            child: Icon(
+              style.icon,
+              size: 23,
+              color: style.foreground,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -263,20 +288,23 @@ class _HabitRow extends StatelessWidget {
                   habit.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: BeeColors.ink,
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.3,
+                    fontWeight: FontWeight.w800,
+                    color: isDone
+                        ? AppColors.textSecondary
+                        : AppColors.textPrimary,
                   ),
                 ),
                 if (streak > 0) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.local_fire_department_rounded,
-                        size: 16,
-                        color: BeeColors.orange,
+                        size: 15,
+                        color: AppColors.primary,
                       ),
                       const SizedBox(width: 3),
                       Text(
@@ -284,7 +312,7 @@ class _HabitRow extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: BeeColors.inkMuted,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -296,11 +324,15 @@ class _HabitRow extends StatelessWidget {
           PopupMenuButton<_RowAction>(
             tooltip: 'More options',
             padding: EdgeInsets.zero,
-            icon: const Icon(Icons.more_vert_rounded, color: BeeColors.hint),
-            color: BeeColors.surface,
+            icon: const Icon(
+              Icons.more_vert_rounded,
+              color: AppColors.textSecondary,
+              size: 21,
+            ),
+            color: AppColors.surface,
             surfaceTintColor: Colors.transparent,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
             ),
             onSelected: onMenuAction,
             itemBuilder: (menuContext) => const [
@@ -309,7 +341,7 @@ class _HabitRow extends StatelessWidget {
                 child: _MenuRow(
                   icon: Icons.edit_outlined,
                   label: 'Edit',
-                  color: BeeColors.ink,
+                  color: AppColors.textPrimary,
                 ),
               ),
               PopupMenuItem<_RowAction>(
@@ -317,7 +349,7 @@ class _HabitRow extends StatelessWidget {
                 child: _MenuRow(
                   icon: Icons.delete_outline_rounded,
                   label: 'Delete',
-                  color: BeeColors.red,
+                  color: AppColors.missed,
                 ),
               ),
             ],
@@ -335,8 +367,6 @@ class _HabitRow extends StatelessWidget {
   }
 }
 
-/// The round check on the right. The tap area is 44 x 44 so it is easy to hit
-/// with a thumb, even though the circle itself is smaller.
 class _CheckCircle extends StatelessWidget {
   const _CheckCircle({
     required this.isDone,
@@ -368,9 +398,9 @@ class _CheckCircle extends StatelessWidget {
               height: 30,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDone ? BeeColors.green : Colors.transparent,
+                color: isDone ? AppColors.done : Colors.transparent,
                 border: Border.all(
-                  color: isDone ? BeeColors.green : BeeColors.fieldBorder,
+                  color: isDone ? AppColors.done : AppColors.border,
                   width: 2,
                 ),
               ),
@@ -378,7 +408,7 @@ class _CheckCircle extends StatelessWidget {
                   ? const Icon(
                       Icons.check_rounded,
                       size: 20,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                     )
                   : null,
             ),
@@ -408,7 +438,10 @@ class _MenuRow extends StatelessWidget {
         const SizedBox(width: 12),
         Text(
           label,
-          style: TextStyle(fontWeight: FontWeight.w600, color: color),
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
         ),
       ],
     );
@@ -416,7 +449,10 @@ class _MenuRow extends StatelessWidget {
 }
 
 class _EmptyMessage extends StatelessWidget {
-  const _EmptyMessage({required this.title, required this.text});
+  const _EmptyMessage({
+    required this.title,
+    required this.text,
+  });
 
   final String title;
   final String text;
@@ -424,24 +460,40 @@ class _EmptyMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 28),
+      padding: const EdgeInsets.symmetric(vertical: 30),
       child: Column(
         children: [
-          const Icon(Icons.checklist_rounded, size: 44, color: BeeColors.amber),
-          const SizedBox(height: 10),
+          Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.checklist_rounded,
+              size: 30,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 12),
           Text(
             title,
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: BeeColors.ink,
+              color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 5),
           Text(
             text,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: BeeColors.inkMuted),
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.4,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),

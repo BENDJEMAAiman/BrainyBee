@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,14 +6,17 @@ import 'package:mobile_app_project/BrainyBee/habits/business_logic/habit_cubit.d
 import 'package:mobile_app_project/BrainyBee/habits/business_logic/habit_state.dart';
 import 'package:mobile_app_project/BrainyBee/habits/data/habit_repository.dart';
 import 'package:mobile_app_project/BrainyBee/habits/presentation/habits_screen.dart';
-import 'package:mobile_app_project/core/theme/bee_colors.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-/// The Habits page, fully working. Use THIS widget wherever the page appears.
+/// The Habits page, fully working.
 ///
-/// It creates the [HabitCubit], gives it the [repository], and connects the
-/// Cubit's state to the plain [HabitsScreen].
+/// It creates the [HabitCubit], gives it the [repository],
+/// and connects the Cubit's state to the plain [HabitsScreen].
 class HabitsPage extends StatelessWidget {
-  const HabitsPage({super.key, required this.repository});
+  const HabitsPage({
+    super.key,
+    required this.repository,
+  });
 
   final HabitRepository repository;
 
@@ -32,7 +36,8 @@ class _HabitsView extends StatefulWidget {
   State<_HabitsView> createState() => _HabitsViewState();
 }
 
-class _HabitsViewState extends State<_HabitsView> with WidgetsBindingObserver {
+class _HabitsViewState extends State<_HabitsView>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -58,40 +63,48 @@ class _HabitsViewState extends State<_HabitsView> with WidgetsBindingObserver {
     final cubit = context.read<HabitCubit>();
 
     return BlocConsumer<HabitCubit, HabitState>(
-      // Show a message only for the state that carries an error.
       listenWhen: (previous, current) => current.errorMessage != null,
       listener: (context, state) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage!),
+            ),
+          );
       },
       builder: (context, state) {
         switch (state.status) {
           case HabitStatus.loading:
-            return const Scaffold(
-              backgroundColor: BeeColors.pageBackground,
+            return Scaffold(
+              backgroundColor: AppColors.background,
               body: Center(
-                child: CircularProgressIndicator(color: BeeColors.amber),
+                child: CircularProgressIndicator(
+                  color: AppColors.primary,
+                ),
               ),
             );
 
           case HabitStatus.failure:
             return Scaffold(
-              backgroundColor: BeeColors.pageBackground,
+              backgroundColor: AppColors.background,
               body: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
+                    Text(
                       'Could not load your habits.',
-                      style: TextStyle(fontSize: 16, color: BeeColors.ink),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: cubit.start,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: BeeColors.amber,
-                        foregroundColor: BeeColors.ink,
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.onPrimary,
                         elevation: 0,
                       ),
                       child: const Text('Try again'),
@@ -110,7 +123,8 @@ class _HabitsViewState extends State<_HabitsView> with WidgetsBindingObserver {
               onAddHabit: cubit.addHabit,
               onEditHabit: (habit, name, iconKey) =>
                   cubit.editHabit(habit.id, name, iconKey),
-              onDeleteHabit: (habit) => cubit.deleteHabit(habit.id),
+              onDeleteHabit: (habit) =>
+                  cubit.deleteHabit(habit.id),
             );
         }
       },

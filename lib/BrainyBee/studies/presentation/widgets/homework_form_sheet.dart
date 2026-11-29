@@ -5,9 +5,6 @@ import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/homewo
 import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/subject_color.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-// Neutral background of an unselected chip.
-const Color _chipBackground = Color(0xFFF6F1E7);
-
 /// What the user typed and picked in the homework form.
 class HomeworkFormData {
   const HomeworkFormData({
@@ -20,13 +17,17 @@ class HomeworkFormData {
 
   /// The chosen subject, or an empty text for none.
   final String subject;
+
   final DateTime dueDate;
 }
 
 /// What the form returns: either the data to save, or "delete this homework".
 class HomeworkFormResult {
   const HomeworkFormResult.save(this.data) : isDelete = false;
-  const HomeworkFormResult.delete() : data = null, isDelete = true;
+
+  const HomeworkFormResult.delete()
+      : data = null,
+        isDelete = true;
 
   final HomeworkFormData? data;
   final bool isDelete;
@@ -48,10 +49,12 @@ Future<HomeworkFormResult?> showHomeworkFormSheet(
 }) {
   return showModalBottomSheet<HomeworkFormResult>(
     context: context,
-    isScrollControlled: true, // lets the sheet rise above the keyboard
+    isScrollControlled: true,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(24),
+      ),
     ),
     builder: (_) => _HomeworkFormSheet(
       today: today,
@@ -83,6 +86,7 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
   late DateTime _dueDate;
 
   bool get _isEditing => widget.initial != null;
+
   bool get _canSave => _titleController.text.trim().isNotEmpty;
 
   DateTime get _tomorrow =>
@@ -91,13 +95,21 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
   @override
   void initState() {
     super.initState();
+
     _today = Homework.dateOnly(widget.today);
 
     final initial = widget.initial;
-    _titleController = TextEditingController(text: initial?.title ?? '');
+
+    _titleController = TextEditingController(
+      text: initial?.title ?? '',
+    );
+
     _subject = initial?.subject ?? '';
+
     // A new homework is due tomorrow unless the user says otherwise.
-    _dueDate = initial == null ? _tomorrow : Homework.dateOnly(initial.dueDate);
+    _dueDate = initial == null
+        ? _tomorrow
+        : Homework.dateOnly(initial.dueDate);
   }
 
   @override
@@ -110,12 +122,15 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
   /// subject if it is no longer in the timetable.
   List<String> get _subjectChoices {
     final choices = List<String>.of(widget.subjects);
+
     final hasCurrent = choices.any(
       (subject) => subject.toLowerCase() == _subject.toLowerCase(),
     );
+
     if (_subject.isNotEmpty && !hasCurrent) {
       choices.add(_subject);
     }
+
     return choices;
   }
 
@@ -128,9 +143,14 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
       context: context,
       initialDate: _dueDate,
       firstDate: firstDate,
-      lastDate: DateTime(_today.year + 1, _today.month, _today.day),
+      lastDate: DateTime(
+        _today.year + 1,
+        _today.month,
+        _today.day,
+      ),
       builder: (context, child) {
         final theme = Theme.of(context);
+
         return Theme(
           data: theme.copyWith(
             colorScheme: theme.colorScheme.copyWith(
@@ -144,11 +164,15 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
     );
 
     if (picked == null || !mounted) return;
-    setState(() => _dueDate = Homework.dateOnly(picked));
+
+    setState(() {
+      _dueDate = Homework.dateOnly(picked);
+    });
   }
 
   void _save() {
     if (!_canSave) return;
+
     Navigator.of(context).pop(
       HomeworkFormResult.save(
         HomeworkFormData(
@@ -166,7 +190,9 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
         title: const Text(
           'Delete this homework?',
           style: TextStyle(
@@ -177,7 +203,9 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
         ),
         content: const Text(
           'This cannot be undone.',
-          style: TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(
+            color: AppColors.textSecondary,
+          ),
         ),
         actions: [
           TextButton(
@@ -199,7 +227,9 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
             ),
             child: const Text(
               'Delete',
-              style: TextStyle(fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -207,18 +237,23 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
     );
 
     if (confirmed == true && mounted) {
-      Navigator.of(context).pop(const HomeworkFormResult.delete());
+      Navigator.of(context).pop(
+        const HomeworkFormResult.delete(),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final choices = _subjectChoices;
+
     final isCustomDate = _dueDate != _today && _dueDate != _tomorrow;
 
     return Padding(
       // Moves the sheet up when the keyboard opens.
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
@@ -237,7 +272,9 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 16),
+
               Text(
                 _isEditing ? 'Edit homework' : 'New homework',
                 style: const TextStyle(
@@ -246,6 +283,7 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                   color: AppColors.textPrimary,
                 ),
               ),
+
               const SizedBox(height: 16),
 
               // ---- Title ----
@@ -264,7 +302,9 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                 ),
                 decoration: InputDecoration(
                   hintText: 'e.g. Exercises 4 to 7, page 52',
-                  hintStyle: const TextStyle(color: AppColors.textSecondary),
+                  hintStyle: const TextStyle(
+                    color: AppColors.textSecondary,
+                  ),
                   counterText: '',
                   filled: true,
                   fillColor: AppColors.background,
@@ -285,11 +325,14 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 18),
 
               // ---- Subject ----
               const _Label('Subject'),
+
               const SizedBox(height: 8),
+
               if (choices.isEmpty)
                 const Text(
                   'Fill in your timetable first, and your subjects will '
@@ -313,44 +356,59 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                         onTap: () {
                           final isSelected =
                               subject.toLowerCase() == _subject.toLowerCase();
+
                           // Tapping the selected chip again removes it.
-                          setState(() => _subject = isSelected ? '' : subject);
+                          setState(() {
+                            _subject = isSelected ? '' : subject;
+                          });
                         },
                       ),
                   ],
                 ),
+
               const SizedBox(height: 18),
 
               // ---- Due date ----
               const _Label('Due'),
+
               const SizedBox(height: 8),
+
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   _ChoiceChip(
                     label: 'Today',
-                    color: _chipBackground,
+                    color: AppColors.background,
                     selected: _dueDate == _today,
-                    onTap: () => setState(() => _dueDate = _today),
+                    onTap: () {
+                      setState(() {
+                        _dueDate = _today;
+                      });
+                    },
                   ),
                   _ChoiceChip(
                     label: 'Tomorrow',
-                    color: _chipBackground,
+                    color: AppColors.background,
                     selected: _dueDate == _tomorrow,
-                    onTap: () => setState(() => _dueDate = _tomorrow),
+                    onTap: () {
+                      setState(() {
+                        _dueDate = _tomorrow;
+                      });
+                    },
                   ),
                   _ChoiceChip(
                     label: isCustomDate
                         ? HomeworkDateText.short(_dueDate)
                         : 'Pick a date',
                     icon: Icons.calendar_today_outlined,
-                    color: _chipBackground,
+                    color: AppColors.background,
                     selected: isCustomDate,
                     onTap: _pickDate,
                   ),
                 ],
               ),
+
               const SizedBox(height: 22),
 
               // ---- Save ----
@@ -381,10 +439,15 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                 const SizedBox(height: 8),
                 TextButton.icon(
                   onPressed: _confirmDelete,
-                  icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 20,
+                  ),
                   label: const Text(
                     'Delete homework',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.canyon,
@@ -446,7 +509,10 @@ class _ChoiceChip extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 9,
+          ),
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(20),
@@ -459,14 +525,19 @@ class _ChoiceChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: AppColors.textPrimary),
+                Icon(
+                  icon,
+                  size: 16,
+                  color: AppColors.textPrimary,
+                ),
                 const SizedBox(width: 6),
               ],
               Text(
                 label,
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  fontWeight:
+                      selected ? FontWeight.w800 : FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
               ),

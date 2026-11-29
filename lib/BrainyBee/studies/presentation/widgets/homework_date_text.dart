@@ -33,6 +33,7 @@ class HomeworkDateText {
   /// A date as text: "Mon, 2 Nov".
   static String short(DateTime date) {
     final weekday = _weekdayNames[date.weekday % 7].substring(0, 3);
+
     return '$weekday, ${date.day} ${_monthNames[date.month - 1]}';
   }
 
@@ -42,6 +43,7 @@ class HomeworkDateText {
     switch (homework.statusOn(today)) {
       case HomeworkStatus.missed:
         final days = homework.daysLate(today);
+
         return days == 1 ? '1 day late' : '$days days late';
 
       case HomeworkStatus.doneToday:
@@ -50,12 +52,16 @@ class HomeworkDateText {
 
       case HomeworkStatus.todo:
         final days = homework.daysUntilDue(today);
+
         if (days == 0) return 'Due today';
         if (days == 1) return 'Due tomorrow';
+
         if (days < 7) {
           return 'Due ${_weekdayNames[homework.dueDate.weekday % 7]}';
         }
+
         final due = homework.dueDate;
+
         return 'Due ${due.day} ${_monthNames[due.month - 1]}';
     }
   }

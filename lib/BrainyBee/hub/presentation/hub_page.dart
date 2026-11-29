@@ -9,11 +9,6 @@ import 'package:mobile_app_project/BrainyBee/studies/data/studies_respository.da
 
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-/// The hub page, fully working. Use THIS widget wherever the page appears.
-///
-/// It creates the [HubCubit], gives it the two repositories it reads from, and
-/// connects the Cubit's state to the plain [HubScreen]. The three callbacks say
-/// where each card leads; the router provides them.
 class HubPage extends StatelessWidget {
   const HubPage({
     super.key,
@@ -74,7 +69,6 @@ class _HubViewState extends State<_HubView> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  /// When the app returns from the background, the time may have moved on.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -90,10 +84,40 @@ class _HubViewState extends State<_HubView> with WidgetsBindingObserver {
       builder: (context, state) {
         switch (state.status) {
           case HubStatus.loading:
-            return const Scaffold(
+            return Scaffold(
               backgroundColor: AppColors.background,
               body: Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 76,
+                      height: 76,
+                      decoration: BoxDecoration(
+                        color: AppColors.buttercreamSoft,
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        '🐝',
+                        style: TextStyle(fontSize: 42),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    const CircularProgressIndicator(
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Getting your day ready...',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
 
@@ -101,27 +125,67 @@ class _HubViewState extends State<_HubView> with WidgetsBindingObserver {
             return Scaffold(
               backgroundColor: AppColors.background,
               body: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Could not load your day.',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: AppColors.textPrimary,
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 76,
+                        height: 76,
+                        decoration: BoxDecoration(
+                          color: AppColors.buttercreamSoft,
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.cloud_off_rounded,
+                          size: 36,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: cubit.start,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.onPrimary,
-                        elevation: 0,
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Could not load your day.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                      child: const Text('Try again'),
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Please try again.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton.icon(
+                        onPressed: cubit.start,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text(
+                          'Try again',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.onPrimary,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 13,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );

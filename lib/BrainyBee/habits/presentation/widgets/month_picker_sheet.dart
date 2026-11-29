@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import 'package:mobile_app_project/core/theme/bee_colors.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 const List<String> _monthShortNames = [
   'Jan',
@@ -29,9 +28,9 @@ Future<DateTime?> showMonthPickerSheet(
 }) {
   return showModalBottomSheet<DateTime>(
     context: context,
-    backgroundColor: BeeColors.surface,
+    backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (_) => _MonthPickerSheet(
       selectedMonth: selectedMonth,
@@ -78,74 +77,119 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Small grab handle at the top of the sheet.
             Center(
               child: Container(
-                width: 40,
+                width: 42,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: BeeColors.fieldBorder,
-                  borderRadius: BorderRadius.circular(2),
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 22),
 
-            // ---- Year with arrows ----
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                IconButton(
-                  tooltip: 'Previous year',
-                  onPressed: _canGoBack ? () => setState(() => _year--) : null,
-                  icon: const Icon(Icons.chevron_left_rounded),
-                  color: BeeColors.ink,
-                  disabledColor: BeeColors.hint,
-                ),
-                SizedBox(
-                  width: 100,
-                  child: Text(
-                    '$_year',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: BeeColors.ink,
-                    ),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: const Icon(
+                    Icons.calendar_month_rounded,
+                    color: AppColors.textPrimary,
+                    size: 23,
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Next year',
-                  onPressed:
-                      _canGoForward ? () => setState(() => _year++) : null,
-                  icon: const Icon(Icons.chevron_right_rounded),
-                  color: BeeColors.ink,
-                  disabledColor: BeeColors.hint,
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Choose a month',
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Jump to another month',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 22),
 
-            // ---- The twelve months ----
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 4,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    tooltip: 'Previous year',
+                    onPressed: _canGoBack ? () => setState(() => _year--) : null,
+                    icon: const Icon(Icons.chevron_left_rounded),
+                    color: AppColors.textPrimary,
+                    disabledColor: AppColors.textSecondary,
+                  ),
+                  Text(
+                    '$_year',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Next year',
+                    onPressed:
+                        _canGoForward ? () => setState(() => _year++) : null,
+                    icon: const Icon(Icons.chevron_right_rounded),
+                    color: AppColors.textPrimary,
+                    disabledColor: AppColors.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
             GridView.count(
               crossAxisCount: 4,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: 1.9,
+              childAspectRatio: 1.65,
               children: [
                 for (var month = 1; month <= 12; month++)
                   _MonthChip(
                     label: _monthShortNames[month - 1],
                     enabled: _isAllowed(month),
-                    selected:
-                        _year == widget.selectedMonth.year &&
+                    selected: _year == widget.selectedMonth.year &&
                         month == widget.selectedMonth.month,
                     onTap: () =>
                         Navigator.of(context).pop(DateTime(_year, month)),
@@ -182,18 +226,24 @@ class _MonthChip extends StatelessWidget {
       excludeSemantics: true,
       child: GestureDetector(
         onTap: enabled ? onTap : null,
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? BeeColors.amber : BeeColors.fieldBackground,
-            borderRadius: BorderRadius.circular(14),
+            color: selected ? AppColors.primary : AppColors.background,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.border,
+            ),
           ),
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 15,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              color: enabled ? BeeColors.ink : BeeColors.hint,
+              fontSize: 14,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+              color: enabled
+                  ? (selected ? AppColors.onPrimary : AppColors.textPrimary)
+                  : AppColors.textSecondary,
             ),
           ),
         ),

@@ -36,10 +36,15 @@ class HomeworkList extends StatelessWidget {
   final void Function(Homework homework) onStartTimer;
 
   /// Builds the rows of one section, with a thin divider between them.
-  List<Widget> _buildItems(List<Homework> items, {required Color dividerColor}) {
+  List<Widget> _buildItems(
+    List<Homework> items, {
+    required Color dividerColor,
+  }) {
     final widgets = <Widget>[];
+
     for (var i = 0; i < items.length; i++) {
       final homework = items[i];
+
       widgets.add(
         HomeworkItem(
           key: ValueKey(homework.id),
@@ -50,10 +55,17 @@ class HomeworkList extends StatelessWidget {
           onStartTimer: () => onStartTimer(homework),
         ),
       );
+
       if (i < items.length - 1) {
-        widgets.add(Divider(height: 1, color: dividerColor));
+        widgets.add(
+          Divider(
+            height: 1,
+            color: dividerColor,
+          ),
+        );
       }
     }
+
     return widgets;
   }
 
@@ -88,10 +100,15 @@ class HomeworkList extends StatelessWidget {
                 ),
                 ElevatedButton.icon(
                   onPressed: onAdd,
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const Icon(
+                    Icons.add_rounded,
+                    size: 18,
+                  ),
                   label: const Text(
                     'Add',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
@@ -110,13 +127,14 @@ class HomeworkList extends StatelessWidget {
             if (groups.isEmpty)
               const _EmptyMessage()
             else ...[
-              // ---- To do (plain white card) ----
+              // ---- To do ----
               _SectionHeader(
                 title: 'To do',
                 count: groups.todo.length,
                 icon: Icons.radio_button_unchecked_rounded,
                 color: AppColors.textPrimary,
               ),
+
               if (groups.todo.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
@@ -129,9 +147,12 @@ class HomeworkList extends StatelessWidget {
                   ),
                 )
               else
-                ..._buildItems(groups.todo, dividerColor: AppColors.border),
+                ..._buildItems(
+                  groups.todo,
+                  dividerColor: AppColors.border,
+                ),
 
-              // ---- Missed (fades from transparent to red) ----
+              // ---- Missed ----
               if (groups.missed.isNotEmpty)
                 _TintedGroup(
                   color: AppColors.missed,
@@ -150,7 +171,7 @@ class HomeworkList extends StatelessWidget {
                   ],
                 ),
 
-              // ---- Done today (fades from transparent to green) ----
+              // ---- Done today ----
               if (groups.doneToday.isNotEmpty)
                 _TintedGroup(
                   color: AppColors.done,
@@ -178,11 +199,11 @@ class HomeworkList extends StatelessWidget {
 
 /// A rounded box that fades from fully transparent (top) to a soft [color]
 /// (bottom), with a thin outline in the same color.
-///
-/// To make the fade go left to right instead, change `begin` and `end` to
-/// Alignment.centerLeft and Alignment.centerRight.
 class _TintedGroup extends StatelessWidget {
-  const _TintedGroup({required this.color, required this.children});
+  const _TintedGroup({
+    required this.color,
+    required this.children,
+  });
 
   final Color color;
   final List<Widget> children;
@@ -194,11 +215,16 @@ class _TintedGroup extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        border: Border.all(
+          color: color.withValues(alpha: 0.35),
+        ),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: 0), color.withValues(alpha: 0.18)],
+          colors: [
+            color.withValues(alpha: 0),
+            color.withValues(alpha: 0.18),
+          ],
         ),
       ),
       child: Column(
@@ -228,10 +254,17 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(top: topPadding, bottom: 4),
+      padding: EdgeInsets.only(
+        top: topPadding,
+        bottom: 4,
+      ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: color),
+          Icon(
+            icon,
+            size: 18,
+            color: color,
+          ),
           const SizedBox(width: 6),
           Text(
             title,
@@ -243,7 +276,10 @@ class _SectionHeader extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 7,
+              vertical: 1,
+            ),
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(10),
@@ -273,7 +309,11 @@ class _EmptyMessage extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 32),
       child: Column(
         children: [
-          Icon(Icons.task_alt_rounded, size: 44, color: AppColors.canyon),
+          Icon(
+            Icons.task_alt_rounded,
+            size: 44,
+            color: AppColors.canyon,
+          ),
           SizedBox(height: 12),
           Text(
             'No homework right now',
@@ -286,7 +326,9 @@ class _EmptyMessage extends StatelessWidget {
           SizedBox(height: 4),
           Text(
             'Tap "Add" when you get some.',
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
