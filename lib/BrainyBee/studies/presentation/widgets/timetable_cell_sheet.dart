@@ -4,12 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:mobile_app_project/BrainyBee/studies/presentation/widgets/subject_color.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-/// Opens the cell editor from the bottom of the screen.
-///
-/// Returns:
-/// - text: user pressed Save
-/// - empty string: user pressed Clear
-/// - null: user closed the sheet without changing anything
+const List<String> _defaultSubjects = [
+  'Arabic',
+  'Biology',
+  'Physics & Chemistry',
+  'English',
+  'History',
+  'Mathematics',
+  'French',
+  'Geography',
+  'Islamic Education',
+  'Civics',
+  'Sport',
+];
+
 Future<String?> showTimetableCellSheet(
   BuildContext context, {
   required String title,
@@ -54,6 +62,11 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
   bool get _hasInitial => widget.initial.trim().isNotEmpty;
   bool get _canSave => _controller.text.trim().isNotEmpty;
 
+  List<String> get _allSuggestions => {
+        ..._defaultSubjects,
+        ...widget.suggestions.where((s) => s.trim().isNotEmpty),
+      }.toList();
+
   @override
   void initState() {
     super.initState();
@@ -95,7 +108,6 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Grab handle.
               Center(
                 child: Container(
                   width: 40,
@@ -107,7 +119,6 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-
               Text(
                 widget.title,
                 style: TextStyle(
@@ -117,12 +128,10 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // Subject text field.
               TextField(
                 controller: _controller,
                 autofocus: true,
-                maxLength: 14,
+                maxLength: 24,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.done,
                 cursorColor: AppColors.primary,
@@ -133,7 +142,7 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                   color: AppColors.textPrimary,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'e.g. Math',
+                  hintText: 'e.g. Mathematics',
                   hintStyle: TextStyle(
                     color: AppColors.textSecondary,
                   ),
@@ -157,34 +166,28 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                   ),
                 ),
               ),
-
-              // Previously used subjects.
-              if (widget.suggestions.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  'Your subjects',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
-                  ),
+              const SizedBox(height: 16),
+              Text(
+                'Your subjects',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
                 ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final subject in widget.suggestions)
-                      _SubjectChip(
-                        subject: subject,
-                        onTap: () => _pickSuggestion(subject),
-                      ),
-                  ],
-                ),
-              ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final subject in _allSuggestions)
+                    _SubjectChip(
+                      subject: subject,
+                      onTap: () => _pickSuggestion(subject),
+                    ),
+                ],
+              ),
               const SizedBox(height: 22),
-
-              // Buttons.
               Row(
                 children: [
                   if (_hasInitial) ...[
@@ -244,7 +247,6 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
   }
 }
 
-/// A tappable subject in the "Your subjects" list.
 class _SubjectChip extends StatelessWidget {
   const _SubjectChip({
     required this.subject,
