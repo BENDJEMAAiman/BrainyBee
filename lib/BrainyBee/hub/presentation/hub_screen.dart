@@ -683,31 +683,26 @@ class _StudiesSummaryCard extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Row(
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: _StudyCount(
-                      value: done,
-                      label: 'Done',
-                      color: HubDesign.greenSoft,
-                    ),
+                  _StudyCount(
+                    value: done,
+                    label: 'Done',
+                    color: HubDesign.greenSoft,
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _StudyCount(
-                      value: todo,
-                      label: 'To do',
-                      color: HubDesign.blueSoft,
-                    ),
+                  const SizedBox(width: 18),
+                  _StudyCount(
+                    value: todo,
+                    label: 'To do',
+                    color: HubDesign.blueSoft,
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _StudyCount(
-                      value: late,
-                      label: 'Late',
-                      color: HubDesign.redSoft,
-                    ),
+                  const SizedBox(width: 18),
+                  _StudyCount(
+                    value: late,
+                    label: 'Late',
+                    color: HubDesign.redSoft,
                   ),
                 ],
               ),
@@ -732,28 +727,35 @@ class _StudyCount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      decoration: BoxDecoration(color: color),
-      child: Column(
-        children: [
-          Text(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
+          child: Text(
             '$value',
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.w800,
               color: HubDesign.text,
             ),
           ),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 10,
-              color: HubDesign.text,
-            ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 10,
+            color: HubDesign.text,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
