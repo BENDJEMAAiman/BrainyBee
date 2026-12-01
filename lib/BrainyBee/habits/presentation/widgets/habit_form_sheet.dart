@@ -65,7 +65,10 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
   void _save() {
     if (!_canSave) return;
     Navigator.of(context).pop(
-      HabitFormData(name: _nameController.text.trim(), iconKey: _iconKey),
+      HabitFormData(
+        name: _nameController.text.trim(),
+        iconKey: HabitIcons.normalizeKey(_iconKey),
+      ),
     );
   }
 

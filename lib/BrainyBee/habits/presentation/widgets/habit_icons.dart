@@ -1,8 +1,8 @@
+
 import 'package:flutter/material.dart';
 
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
-/// How one habit icon looks: the icon, its color and its tinted background.
 class HabitIconStyle {
   const HabitIconStyle({
     required this.icon,
@@ -15,55 +15,129 @@ class HabitIconStyle {
   final Color foreground;
 }
 
-/// Maps the short text key stored in a Habit (e.g. "water") to an icon.
-///
-/// Keeping this in the presentation layer means the Habit model stays free of
-/// Flutter code, and Firestore only ever stores plain text.
 class HabitIcons {
   HabitIcons._();
 
+  static const String defaultKey = 'default';
+
   static const HabitIconStyle _fallback = HabitIconStyle(
     icon: Icons.check_circle_outline_rounded,
-    background: AppColors.background,
-    foreground: AppColors.primary,
+    background: AppColors.buttercreamSoft,
+    foreground: AppColors.canyon,
   );
 
   static const Map<String, HabitIconStyle> _styles = {
+    'default': HabitIconStyle(
+      icon: Icons.check_circle_outline_rounded,
+      background: AppColors.canyonSoft,
+      foreground: AppColors.canyon,
+    ),
     'water': HabitIconStyle(
       icon: Icons.water_drop_rounded,
-      background: AppColors.background,
-      foreground: AppColors.studies,
+      background: AppColors.morningSkySoft,
+      foreground: AppColors.morningSky,
     ),
     'sleep': HabitIconStyle(
       icon: Icons.bedtime_rounded,
-      background: AppColors.background,
-      foreground: AppColors.studies,
+      background: AppColors.oliveGroveSoft,
+      foreground: AppColors.oliveGrove,
     ),
     'exercise': HabitIconStyle(
       icon: Icons.fitness_center_rounded,
-      background: AppColors.background,
-      foreground: AppColors.primary,
+      background: AppColors.canyonSoft,
+      foreground: AppColors.canyon,
     ),
     'read': HabitIconStyle(
       icon: Icons.menu_book_rounded,
       background: AppColors.buttercreamSoft,
-      foreground: AppColors.textPrimary,
+      foreground: AppColors.canyon,
     ),
     'teeth': HabitIconStyle(
       icon: Icons.clean_hands_rounded,
-      background: AppColors.background,
-      foreground: AppColors.studies,
+      background: AppColors.morningSkySoft,
+      foreground: AppColors.morningSky,
     ),
     'meditate': HabitIconStyle(
       icon: Icons.self_improvement_rounded,
       background: AppColors.oliveGroveSoft,
-      foreground: AppColors.done,
+      foreground: AppColors.oliveGrove,
+    ),
+    'walk': HabitIconStyle(
+      icon: Icons.directions_walk_rounded,
+      background: AppColors.buttercreamSoft,
+      foreground: AppColors.canyon,
+    ),
+    'food': HabitIconStyle(
+      icon: Icons.restaurant_rounded,
+      background: AppColors.canyonSoft,
+      foreground: AppColors.canyon,
+    ),
+    'health': HabitIconStyle(
+      icon: Icons.favorite_rounded,
+      background: AppColors.oliveGroveSoft,
+      foreground: AppColors.oliveGrove,
+    ),
+    'study': HabitIconStyle(
+      icon: Icons.school_rounded,
+      background: AppColors.morningSkySoft,
+      foreground: AppColors.morningSky,
+    ),
+    'work': HabitIconStyle(
+      icon: Icons.work_rounded,
+      background: AppColors.buttercreamSoft,
+      foreground: AppColors.canyon,
+    ),
+    'music': HabitIconStyle(
+      icon: Icons.music_note_rounded,
+      background: AppColors.canyonSoft,
+      foreground: AppColors.canyon,
+    ),
+    'journal': HabitIconStyle(
+      icon: Icons.edit_note_rounded,
+      background: AppColors.morningSkySoft,
+      foreground: AppColors.morningSky,
+    ),
+    'phone': HabitIconStyle(
+      icon: Icons.phone_android_rounded,
+      background: AppColors.oliveGroveSoft,
+      foreground: AppColors.oliveGrove,
+    ),
+    'money': HabitIconStyle(
+      icon: Icons.savings_rounded,
+      background: AppColors.buttercreamSoft,
+      foreground: AppColors.canyon,
+    ),
+    'clean': HabitIconStyle(
+      icon: Icons.cleaning_services_rounded,
+      background: AppColors.morningSkySoft,
+      foreground: AppColors.morningSky,
+    ),
+    'plant': HabitIconStyle(
+      icon: Icons.local_florist_rounded,
+      background: AppColors.oliveGroveSoft,
+      foreground: AppColors.oliveGrove,
+    ),
+    'language': HabitIconStyle(
+      icon: Icons.translate_rounded,
+      background: AppColors.canyonSoft,
+      foreground: AppColors.canyon,
+    ),
+    'sun': HabitIconStyle(
+      icon: Icons.wb_sunny_rounded,
+      background: AppColors.buttercreamSoft,
+      foreground: AppColors.canyon,
     ),
   };
 
-  /// All available keys (the "add habit" form uses this for its picker).
   static List<String> get keys => _styles.keys.toList();
 
-  /// The style for [key], or a neutral check icon if the key is unknown.
-  static HabitIconStyle styleFor(String key) => _styles[key] ?? _fallback;
+  static HabitIconStyle styleFor(String key) =>
+      _styles[key] ?? _fallback;
+
+  static String normalizeKey(String? key) {
+    if (key == null || !_styles.containsKey(key)) {
+      return defaultKey;
+    }
+    return key;
+  }
 }
