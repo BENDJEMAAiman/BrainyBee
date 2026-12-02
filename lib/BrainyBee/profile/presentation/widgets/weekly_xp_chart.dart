@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class WeeklyXpChart extends StatelessWidget {
@@ -141,7 +141,7 @@ class _WeeklyXpPainter extends CustomPainter {
         ..close();
 
       final fillPaint = Paint()
-        ..color = const Color(0xFFFFC400).withOpacity(0.10)
+        ..color = const Color(0xFFFFC400).withValues(alpha: 0.10)
         ..style = PaintingStyle.fill;
 
       // Draw filled area FIRST

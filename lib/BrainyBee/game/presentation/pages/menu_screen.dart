@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mobile_app_project/BrainyBee/game/model/game_config.dart';
 import 'package:mobile_app_project/BrainyBee/game/presentation/widgets/difficulty_card.dart';
