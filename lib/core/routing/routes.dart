@@ -22,16 +22,12 @@ class Routes {
   static const String game = '/game';
   static const String profile = '/profile';
 
-
-
+  // Routines detail pages
+  static const String routinesHabits = '/routines/habits';
+  static const String routinesStudies = '/routines/studies';
+  static const String routinesTimer = '/routines/timer';
 
   // Legal pages
   static const String terms = '/terms';
   static const String privacy = '/privacy';
-
-  
-  
-  
-
-  
 }

@@ -1,20 +1,36 @@
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+// Main application pages
 import 'package:mobile_app_project/BrainyBee/game/presentation/pages/flip_match_page.dart';
 import 'package:mobile_app_project/BrainyBee/home/presentation/pages/home_screen.dart';
 import 'package:mobile_app_project/BrainyBee/presentation/pages/brainybee_shell_screen.dart';
 import 'package:mobile_app_project/BrainyBee/profile/presentation/pages/profile_screen.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/presentation/pages/quiz_screen.dart';
-import 'package:mobile_app_project/BrainyBee/routines/presentation/pages/routines_screen.dart';
 
+// Routines pages
+import 'package:mobile_app_project/BrainyBee/routines/hub/presentation/pages/hub_page.dart';
+import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/pages/habits_page.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/pages/studies_page.dart';
+import 'package:mobile_app_project/BrainyBee/routines/timer/presentation/pages/timer_page.dart';
+
+// Routines models
+import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
+import 'package:mobile_app_project/BrainyBee/routines/timer/model/timer_target.dart';
+
+// Authentication
 import 'package:mobile_app_project/auth/presentation/pages/congratulations.dart';
 import 'package:mobile_app_project/auth/presentation/pages/sign_in.dart';
 import 'package:mobile_app_project/auth/presentation/pages/forgot_password_page.dart';
 import 'package:mobile_app_project/auth/presentation/pages/check_email_page.dart';
 import 'package:mobile_app_project/auth/presentation/pages/sign_up.dart';
-import 'package:mobile_app_project/core/dependecy_injection/repositories.dart';
 
+// Dependencies and routes
+import 'package:mobile_app_project/core/dependecy_injection/repositories.dart';
 import 'package:mobile_app_project/core/routing/routes.dart';
+
+// Onboarding and splash
 import 'package:mobile_app_project/onboarding/business_logic/onboarding_cubit.dart';
 import 'package:mobile_app_project/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:mobile_app_project/splash/business_logic/splash_cubit.dart';
@@ -27,30 +43,113 @@ final GoRouter appRouter = GoRouter(
     // Main application shell
     ShellRoute(
       builder: (context, state, child) {
-        return BrainyShellScreen(location: state.uri.toString(), child: child);
+        return BrainyShellScreen(
+          location: state.uri.toString(),
+          child: child,
+        );
       },
+
       routes: [
         GoRoute(
           path: Routes.home,
           builder: (context, state) => const HomeScreen(),
         ),
+
+        // Routines Hub
         GoRoute(
           path: Routes.routines,
-          builder: (context, state) => const RoutinesScreen(),
+          builder: (context, state) => HubPage(
+            habitRepository: habitRepository,
+            studiesRepository: studiesRepository,
+            timerRepository: timerRepository,
+            onOpenHabits: () {
+              context.push(Routes.routinesHabits);
+            },
+            onOpenStudies: () {
+              context.push(Routes.routinesStudies);
+            },
+            onStartFocus: () {
+              context.push(Routes.routinesTimer);
+            },
+          ),
         ),
+
         GoRoute(
           path: Routes.quiz,
           builder: (context, state) => const QuizScreen(),
         ),
+
         GoRoute(
           path: Routes.game,
           builder: (context, state) => const FlipMatchPage(),
         ),
+
         GoRoute(
           path: Routes.profile,
           builder: (context, state) => const ProfileScreen(),
         ),
       ],
+    ),
+
+    // Routines detail pages (outside ShellRoute)
+
+    // Habits
+    GoRoute(
+      path: Routes.routinesHabits,
+      builder: (context, state) => HabitsPage(
+        repository: habitRepository,
+      ),
+    ),
+
+    // Studies
+    GoRoute(
+      path: Routes.routinesStudies,
+      builder: (context, state) => StudiesPage(
+        repository: studiesRepository,
+        onStartTimer: (homework) {
+          context.push(
+            Routes.routinesTimer,
+            extra: TimerTarget(
+              homeworkId: homework.id,
+              title: homework.title,
+              subject: homework.subject,
+            ),
+          );
+        },
+      ),
+    ),
+
+    // Timer
+    GoRoute(
+      path: Routes.routinesTimer,
+      builder: (context, state) {
+        final target = state.extra as TimerTarget?;
+
+        return TimerPage(
+          repository: timerRepository,
+          target: target,
+
+          onExit: () {
+            context.pop();
+          },
+
+          onMarkHomeworkDone: (homeworkId) async {
+            final homeworks = await studiesRepository.watchHomeworks().first;
+
+            for (final homework in homeworks) {
+              if (homework.id == homeworkId) {
+                await studiesRepository.saveHomework(
+                  homework.withCompleted(
+                    done: true,
+                    today: DateTime.now(),
+                  ),
+                );
+                break;
+              }
+            }
+          },
+        );
+      },
     ),
 
     // Splash
@@ -80,10 +179,12 @@ final GoRouter appRouter = GoRouter(
       path: Routes.signIn,
       builder: (context, state) => const SignInPage(),
     ),
+
     GoRoute(
       path: Routes.signUp,
       builder: (context, state) => const SignUpPage(),
     ),
+
     GoRoute(
       path: Routes.forgotPassword,
       builder: (context, state) => const ForgotPasswordPage(),
