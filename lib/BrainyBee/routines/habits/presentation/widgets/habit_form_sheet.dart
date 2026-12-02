@@ -1,7 +1,7 @@
 
-import 'package:flutter/material.dart';
 
-import 'package:mobile_app_project/BrainyBee/habits/presentation/widgets/habit_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/widgets/habit_icons.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 /// What the user typed and picked in the habit form.
