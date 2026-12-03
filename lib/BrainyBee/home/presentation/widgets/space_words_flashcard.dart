@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
@@ -7,51 +6,27 @@ import 'package:mobile_app_project/core/theme/app_text_styles.dart';
 class SpaceWordsFlashcard extends StatelessWidget {
   final VoidCallback onPressed;
 
-  const SpaceWordsFlashcard({
-    super.key,
-    required this.onPressed,
-  });
+  const SpaceWordsFlashcard({super.key, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: 19.w,
-        vertical: 19.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 19.w, vertical: 19.h),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: const Color(0xFFE5E5E5),
-          width: 2,
-        ),
+        border: Border.all(color: const Color(0xFFE5E5E5), width: 2),
       ),
 
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           // Title and duration
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-
-              Text(
-                'Space Words Flashcard',
-                style: AppTextStyles.headingLarge,
-              ),
-
-              Text(
-                '3 MINS',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryButtonBackground,
-                ),
-              ),
+              Text('Space Words Flashcard', style: AppTextStyles.headingLarge),
             ],
           ),
 
