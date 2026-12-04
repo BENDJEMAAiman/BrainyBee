@@ -1,8 +1,8 @@
 
 import 'dart:math';
 
-import 'package:mobile_app_project/BrainyBee/game/model/game_card_model.dart';
-import 'package:mobile_app_project/BrainyBee/game/model/game_config.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/game_card_model.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/game_config.dart';
 
 
 class FlipMatchRepository {

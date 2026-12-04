@@ -2,12 +2,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mobile_app_project/BrainyBee/game/business_logic/flip_match_cubit.dart';
-import 'package:mobile_app_project/BrainyBee/game/business_logic/flip_match_state.dart';
-import 'package:mobile_app_project/BrainyBee/game/model/game_config.dart';
-import 'package:mobile_app_project/BrainyBee/game/presentation/widgets/game_buttom_section.dart';
-import 'package:mobile_app_project/BrainyBee/game/presentation/widgets/game_statistics.dart';
-import 'package:mobile_app_project/BrainyBee/game/presentation/widgets/memory_card.dart';
+import 'package:mobile_app_project/BrainyBee/flipmatch/business_logic/flip_match_cubit.dart';
+import 'package:mobile_app_project/BrainyBee/flipmatch/business_logic/flip_match_state.dart';
+import 'package:mobile_app_project/BrainyBee/flipmatch/presentation/widgets/memory_card.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/game_config.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/game_buttom_section.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/game_statistics.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 class GameScreen extends StatelessWidget {

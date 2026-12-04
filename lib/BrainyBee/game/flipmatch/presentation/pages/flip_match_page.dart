@@ -1,11 +1,11 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mobile_app_project/BrainyBee/game/business_logic/flip_match_cubit.dart';
-import 'package:mobile_app_project/BrainyBee/game/data/flip_match_repository.dart';
-import 'package:mobile_app_project/BrainyBee/game/model/game_config.dart';
-import 'package:mobile_app_project/BrainyBee/game/presentation/pages/game_screen.dart';
-import 'package:mobile_app_project/BrainyBee/game/presentation/pages/menu_screen.dart';
+import 'package:mobile_app_project/BrainyBee/flipmatch/business_logic/flip_match_cubit.dart';
+import 'package:mobile_app_project/BrainyBee/flipmatch/data/flip_match_repository.dart';
+import 'package:mobile_app_project/BrainyBee/flipmatch/presentation/pages/game_screen.dart';
+import 'package:mobile_app_project/BrainyBee/flipmatch/presentation/pages/menu_screen.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/game_config.dart';
 
 class FlipMatchPage extends StatelessWidget {
   const FlipMatchPage({super.key});
