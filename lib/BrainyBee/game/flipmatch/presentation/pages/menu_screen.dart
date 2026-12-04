@@ -1,8 +1,8 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mobile_app_project/BrainyBee/flipmatch/presentation/widgets/difficulty_card.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/game_config.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/difficulty_card.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/game_header.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
