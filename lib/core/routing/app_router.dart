@@ -16,7 +16,6 @@ import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/pages
 import 'package:mobile_app_project/BrainyBee/routines/timer/presentation/pages/timer_page.dart';
 
 // Routines models
-import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/model/timer_target.dart';
 
 // Authentication
