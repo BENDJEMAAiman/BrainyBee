@@ -1,10 +1,10 @@
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 // Main application pages
 
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/pages/flip_match_page.dart';
+import 'package:mobile_app_project/BrainyBee/game/hub/presentation/pages/game_hub_screen.dart';
 import 'package:mobile_app_project/BrainyBee/home/presentation/pages/home_screen.dart';
 import 'package:mobile_app_project/BrainyBee/presentation/pages/brainybee_shell_screen.dart';
 import 'package:mobile_app_project/BrainyBee/profile/presentation/pages/profile_screen.dart';
@@ -43,10 +43,7 @@ final GoRouter appRouter = GoRouter(
     // Main application shell
     ShellRoute(
       builder: (context, state, child) {
-        return BrainyShellScreen(
-          location: state.uri.toString(),
-          child: child,
-        );
+        return BrainyShellScreen(location: state.uri.toString(), child: child);
       },
 
       routes: [
@@ -79,9 +76,22 @@ final GoRouter appRouter = GoRouter(
           builder: (context, state) => const QuizScreen(),
         ),
 
+        // Games Hub
         GoRoute(
           path: Routes.game,
+          builder: (context, state) => const GamesHubScreen(),
+        ),
+
+        // FlipMatch
+        GoRoute(
+          path: Routes.flipMatch,
           builder: (context, state) => const FlipMatchPage(),
+        ),
+
+        // Sudoku
+        GoRoute(
+          path: Routes.sudoku,
+          builder: (context, state) => const SudokuPage(),
         ),
 
         GoRoute(
@@ -96,9 +106,7 @@ final GoRouter appRouter = GoRouter(
     // Habits
     GoRoute(
       path: Routes.routinesHabits,
-      builder: (context, state) => HabitsPage(
-        repository: habitRepository,
-      ),
+      builder: (context, state) => HabitsPage(repository: habitRepository),
     ),
 
     // Studies
@@ -139,10 +147,7 @@ final GoRouter appRouter = GoRouter(
             for (final homework in homeworks) {
               if (homework.id == homeworkId) {
                 await studiesRepository.saveHomework(
-                  homework.withCompleted(
-                    done: true,
-                    today: DateTime.now(),
-                  ),
+                  homework.withCompleted(done: true, today: DateTime.now()),
                 );
                 break;
               }

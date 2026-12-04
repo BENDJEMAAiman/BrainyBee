@@ -27,6 +27,9 @@ class Routes {
   static const String routinesStudies = '/routines/studies';
   static const String routinesTimer = '/routines/timer';
 
+  static const String flipMatch = '/game/flip-match';
+  static const String sudoku = '/game/sudoku';
+
   // Legal pages
   static const String terms = '/terms';
   static const String privacy = '/privacy';
