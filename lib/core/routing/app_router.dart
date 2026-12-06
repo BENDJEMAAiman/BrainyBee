@@ -62,6 +62,7 @@ final GoRouter appRouter = GoRouter(
             habitRepository: habitRepository,
             studiesRepository: studiesRepository,
             timerRepository: timerRepository,
+            quoteRepository: quoteRepository,
             onOpenHabits: () {
               context.push(Routes.routinesHabits);
             },

@@ -1,10 +1,10 @@
-
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/data/habit_repository.dart';
 import 'package:mobile_app_project/BrainyBee/routines/hub/business_logic/hub_cubit.dart';
 import 'package:mobile_app_project/BrainyBee/routines/hub/business_logic/hub_state.dart';
+import 'package:mobile_app_project/BrainyBee/routines/hub/business_logic/quote_cubit.dart';
+import 'package:mobile_app_project/BrainyBee/routines/hub/data/quote_repository.dart';
 import 'package:mobile_app_project/BrainyBee/routines/hub/presentation/pages/hub_screen.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/data/studies_repository.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/data/timer_repository.dart';
@@ -16,6 +16,7 @@ class HubPage extends StatelessWidget {
     required this.habitRepository,
     required this.studiesRepository,
     required this.timerRepository,
+    required this.quoteRepository,
     required this.onOpenHabits,
     required this.onOpenStudies,
     required this.onStartFocus,
@@ -24,6 +25,7 @@ class HubPage extends StatelessWidget {
   final HabitRepository habitRepository;
   final StudiesRepository studiesRepository;
   final TimerRepository timerRepository;
+  final QuoteRepository quoteRepository;
 
   final VoidCallback onOpenHabits;
   final VoidCallback onOpenStudies;
@@ -31,12 +33,19 @@ class HubPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<HubCubit>(
-      create: (_) => HubCubit(
-        habitRepository: habitRepository,
-        studiesRepository: studiesRepository,
-        timerRepository: timerRepository,
-      )..start(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<HubCubit>(
+          create: (_) => HubCubit(
+            habitRepository: habitRepository,
+            studiesRepository: studiesRepository,
+            timerRepository: timerRepository,
+          )..start(),
+        ),
+        BlocProvider<QuoteCubit>(
+          create: (_) => QuoteCubit(quoteRepository)..load(),
+        ),
+      ],
       child: _HubView(
         onOpenHabits: onOpenHabits,
         onOpenStudies: onOpenStudies,
@@ -158,4 +167,3 @@ class _HubViewState extends State<_HubView> with WidgetsBindingObserver {
     );
   }
 }
-

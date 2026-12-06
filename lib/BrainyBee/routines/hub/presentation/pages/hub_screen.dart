@@ -7,6 +7,8 @@ import 'package:mobile_app_project/BrainyBee/routines/hub/model/hub_summary.dart
 import 'package:mobile_app_project/BrainyBee/routines/hub/presentation/widgets/hub_design.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/model/focus_session_model.dart';
+import 'package:mobile_app_project/BrainyBee/routines/hub/presentation/widgets/daily_quote_card.dart';
+import 'package:mobile_app_project/core/constants/app_assets.dart';
 
 const List<String> _weekdayNames = [
   'Sunday',
@@ -167,6 +169,9 @@ class HubScreen extends StatelessWidget {
                   onOpen: onOpenStudies,
                 ),
 
+                const SizedBox(height: 12),
+                const DailyQuoteCard(),
+
                 const SizedBox(height: 16),
 
                 // Stats heading
@@ -283,8 +288,8 @@ class _ClosestHomeworkCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child:SvgPicture.asset(
-              'assets/ch15.svg',
+            child: SvgPicture.asset(
+              AppAssets.notePencil,
               width: 26,
               height: 26,
               fit: BoxFit.contain,
