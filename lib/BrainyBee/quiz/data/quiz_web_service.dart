@@ -28,9 +28,9 @@ class QuizWebService {
     final response = await _client.dio.get(
       '/questions',
       queryParameters: {
-        if (category != null) 'category': category,
-        if (difficulty != null) 'difficulty': difficulty,
-        if (type != null) 'type': type,
+        'category': ?category,
+        'difficulty': ?difficulty,
+        'type': ?type,
         'limit': limit.clamp(1, 50),
         'offset': offset < 0 ? 0 : offset,
         'random': random.toString(),
