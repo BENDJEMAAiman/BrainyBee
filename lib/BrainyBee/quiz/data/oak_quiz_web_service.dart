@@ -5,7 +5,11 @@ class OakQuizWebService {
   final DioClient _dioClient;
   final String _apiKey;
 
-  OakQuizWebService({required this._dioClient, required this._apiKey});
+  OakQuizWebService({
+  required DioClient dioClient,
+  required String apiKey,
+})  : _dioClient = dioClient,
+      _apiKey = apiKey;
 
   Future<dynamic> getQuestions({
     required String keyStage,

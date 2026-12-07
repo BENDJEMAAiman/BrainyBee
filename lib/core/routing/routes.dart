@@ -18,7 +18,13 @@ class Routes {
   // Main application
   static const String home = '/home';
   static const String routines = '/routines';
+
+
   static const String quiz = '/quiz';
+  static const String categoryQuiz = '/quiz/category';
+  static const String quizSession = '/quiz/session';
+
+
   static const String game = '/game';
   static const String profile = '/profile';
 

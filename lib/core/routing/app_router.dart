@@ -9,7 +9,10 @@ import 'package:mobile_app_project/BrainyBee/game/sudoku/presentation/pages/sudo
 import 'package:mobile_app_project/BrainyBee/home/presentation/pages/home_screen.dart';
 import 'package:mobile_app_project/BrainyBee/presentation/pages/brainybee_shell_screen.dart';
 import 'package:mobile_app_project/BrainyBee/profile/presentation/pages/profile_screen.dart';
+import 'package:mobile_app_project/BrainyBee/quiz/business_logic/quiz_session_cubit.dart';
+import 'package:mobile_app_project/BrainyBee/quiz/model/quiz_session_arguments.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/presentation/pages/quiz_screen.dart';
+import 'package:mobile_app_project/BrainyBee/quiz/presentation/pages/quiz_session_screen.dart';
 
 // Routines pages
 import 'package:mobile_app_project/BrainyBee/routines/hub/presentation/pages/hub_page.dart';
@@ -36,6 +39,9 @@ import 'package:mobile_app_project/onboarding/business_logic/onboarding_cubit.da
 import 'package:mobile_app_project/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:mobile_app_project/splash/business_logic/splash_cubit.dart';
 import 'package:mobile_app_project/splash/presentation/splash_page.dart';
+
+import 'package:mobile_app_project/BrainyBee/quiz/business_logic/oak_quiz_cubit.dart';
+import 'package:mobile_app_project/BrainyBee/quiz/presentation/pages/category_quiz_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: Routes.splash,
@@ -213,6 +219,38 @@ final GoRouter appRouter = GoRouter(
           context.go(Routes.home);
         },
       ),
+    ),
+
+    // Category Quiz
+    GoRoute(
+      path: Routes.categoryQuiz,
+      builder: (context, state) {
+        final subject = state.extra as String;
+
+        return BlocProvider(
+          create: (_) =>
+              OakQuizCubit(oakQuizRepository)
+                ..loadLessons(keyStage: 'ks2', subject: subject),
+          child: CategoryQuizScreen(subject: subject),
+        );
+      },
+    ),
+
+    // Quiz Session
+    GoRoute(
+      path: Routes.quizSession,
+      builder: (context, state) {
+        final arguments = state.extra as QuizSessionArguments;
+
+        return BlocProvider(
+          create: (_) => QuizSessionCubit()
+            ..startSession(
+              lesson: arguments.lesson,
+              quizType: arguments.quizType.name,
+            ),
+          child: const QuizSessionScreen(),
+        );
+      },
     ),
   ],
 );
