@@ -1,8 +1,8 @@
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/business_logic/quiz_session_cubit.dart';
-
 import 'package:mobile_app_project/BrainyBee/quiz/business_logic/quiz_session_state.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/model/oak_question_model.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/presentation/widgets/matching_question_widget.dart';
@@ -33,7 +33,10 @@ class QuizSessionScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInProgress(BuildContext context, QuizSessionInProgress state) {
+  Widget _buildInProgress(
+    BuildContext context,
+    QuizSessionInProgress state,
+  ) {
     final question = state.currentQuestion;
 
     return SingleChildScrollView(
@@ -58,85 +61,122 @@ class QuizSessionScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
-          if (question.hasImage) ...[
-            _buildQuestionImage(question),
-            const SizedBox(height: 16),
-          ],
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, animation) {
+              final slideAnimation = Tween<Offset>(
+                begin: const Offset(0.04, 0),
+                end: Offset.zero,
+              ).animate(animation);
 
-          Text(
-            question.question,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 20),
-
-          Text(
-            'Question type: ${question.questionType}',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-
-          const SizedBox(height: 20),
-
-          if (question.isMultipleChoice)
-            MultipleChoiceQuestionWidget(
-              question: question,
-              isAnswerSubmitted: state.isAnswerSubmitted,
-              isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
-              onSubmit: (selectedIndices) {
-                context.read<QuizSessionCubit>().submitMultipleChoiceAnswer(
-                  selectedIndices,
-                );
-              },
-              onNext: () {
-                context.read<QuizSessionCubit>().nextQuestion();
-              },
-            )
-          else if (question.isShortAnswer)
-            ShortAnswerQuestionWidget(
-              question: question,
-              isAnswerSubmitted: state.isAnswerSubmitted,
-              isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
-              onSubmit: (text) {
-                context.read<QuizSessionCubit>().submitShortAnswer(text);
-              },
-              onNext: () {
-                context.read<QuizSessionCubit>().nextQuestion();
-              },
-            )
-          else if (question.isMatch)
-            MatchingQuestionWidget(
-              question: question,
-              isAnswerSubmitted: state.isAnswerSubmitted,
-              isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
-              onSubmit: (matchPairs) {
-                context.read<QuizSessionCubit>().submitMatchAnswer(matchPairs);
-              },
-              onNext: () {
-                context.read<QuizSessionCubit>().nextQuestion();
-              },
-            )
-          else if (question.isOrder)
-            OrderQuestionWidget(
-              question: question,
-              isAnswerSubmitted: state.isAnswerSubmitted,
-              isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
-              onSubmit: (orderedIndices) {
-                context.read<QuizSessionCubit>().submitOrderAnswer(
-                  orderedIndices,
-                );
-              },
-              onNext: () {
-                context.read<QuizSessionCubit>().nextQuestion();
-              },
-            )
-          else
-            const Center(
-              child: Text(
-                'This question type will be implemented next.',
-                textAlign: TextAlign.center,
-              ),
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: slideAnimation,
+                  child: child,
+                ),
+              );
+            },
+            child: _buildQuestionContent(
+              context,
+              state,
+              question,
             ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildQuestionContent(
+    BuildContext context,
+    QuizSessionInProgress state,
+    OakQuestionModel question,
+  ) {
+    return Column(
+      key: ValueKey(state.currentQuestionIndex),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (question.hasImage) ...[
+          _buildQuestionImage(question),
+          const SizedBox(height: 16),
+        ],
+
+        Text(
+          question.question,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 20),
+
+        Text(
+          'Question type: ${question.questionType}',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+
+        const SizedBox(height: 20),
+
+        if (question.isMultipleChoice)
+          MultipleChoiceQuestionWidget(
+            question: question,
+            isAnswerSubmitted: state.isAnswerSubmitted,
+            isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
+            onSubmit: (selectedIndices) {
+              context
+                  .read<QuizSessionCubit>()
+                  .submitMultipleChoiceAnswer(selectedIndices);
+            },
+            onNext: () {
+              context.read<QuizSessionCubit>().nextQuestion();
+            },
+          )
+        else if (question.isShortAnswer)
+          ShortAnswerQuestionWidget(
+            question: question,
+            isAnswerSubmitted: state.isAnswerSubmitted,
+            isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
+            onSubmit: (text) {
+              context.read<QuizSessionCubit>().submitShortAnswer(text);
+            },
+            onNext: () {
+              context.read<QuizSessionCubit>().nextQuestion();
+            },
+          )
+        else if (question.isMatch)
+          MatchingQuestionWidget(
+            question: question,
+            isAnswerSubmitted: state.isAnswerSubmitted,
+            isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
+            onSubmit: (matchPairs) {
+              context.read<QuizSessionCubit>().submitMatchAnswer(matchPairs);
+            },
+            onNext: () {
+              context.read<QuizSessionCubit>().nextQuestion();
+            },
+          )
+        else if (question.isOrder)
+          OrderQuestionWidget(
+            question: question,
+            isAnswerSubmitted: state.isAnswerSubmitted,
+            isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
+            onSubmit: (orderedIndices) {
+              context
+                  .read<QuizSessionCubit>()
+                  .submitOrderAnswer(orderedIndices);
+            },
+            onNext: () {
+              context.read<QuizSessionCubit>().nextQuestion();
+            },
+          )
+        else
+          const Center(
+            child: Text(
+              'This question type is not supported yet.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+      ],
     );
   }
 
@@ -173,7 +213,10 @@ class QuizSessionScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCompleted(BuildContext context, QuizSessionCompleted state) {
+  Widget _buildCompleted(
+    BuildContext context,
+    QuizSessionCompleted state,
+  ) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),

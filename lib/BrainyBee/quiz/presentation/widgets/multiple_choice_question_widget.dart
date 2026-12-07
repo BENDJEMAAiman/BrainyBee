@@ -27,12 +27,33 @@ class _MultipleChoiceQuestionWidgetState
     extends State<MultipleChoiceQuestionWidget> {
   final Set<int> _selectedIndices = {};
 
+  // Stores original answer indices in randomized display order.
+  List<int> _displayedIndices = [];
+
   @override
-  void didUpdateWidget(covariant MultipleChoiceQuestionWidget oldWidget) {
+  void initState() {
+    super.initState();
+    _shuffleAnswers();
+  }
+
+  void _shuffleAnswers() {
+    _displayedIndices = List<int>.generate(
+      widget.question.answers.length,
+      (index) => index,
+    );
+
+    _displayedIndices.shuffle();
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant MultipleChoiceQuestionWidget oldWidget,
+  ) {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.question != widget.question) {
       _selectedIndices.clear();
+      _shuffleAnswers();
     }
   }
 
@@ -99,7 +120,7 @@ class _MultipleChoiceQuestionWidgetState
         ),
         const SizedBox(height: 12),
 
-        ...List.generate(answers.length, (index) {
+        ..._displayedIndices.map((index) {
           final answer = answers[index];
 
           return Container(
@@ -183,10 +204,11 @@ class _MultipleChoiceQuestionWidgetState
 
     if (answer.isImage) {
       final image = answer.imageContent;
+      final imageUrl = image?.url;
 
-      if (image != null) {
+      if (imageUrl != null && imageUrl.isNotEmpty) {
         return Image.network(
-          image.url,
+          imageUrl,
           height: 100,
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) {
