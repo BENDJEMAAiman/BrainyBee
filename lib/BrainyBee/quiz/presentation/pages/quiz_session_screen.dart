@@ -36,7 +36,7 @@ class QuizSessionScreen extends StatelessWidget {
   Widget _buildInProgress(BuildContext context, QuizSessionInProgress state) {
     final question = state.currentQuestion;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,68 +76,65 @@ class QuizSessionScreen extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          Expanded(
-            child: question.isMultipleChoice
-                ? MultipleChoiceQuestionWidget(
-                    question: question,
-                    isAnswerSubmitted: state.isAnswerSubmitted,
-                    isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
-                    onSubmit: (selectedIndices) {
-                      context
-                          .read<QuizSessionCubit>()
-                          .submitMultipleChoiceAnswer(selectedIndices);
-                    },
-                    onNext: () {
-                      context.read<QuizSessionCubit>().nextQuestion();
-                    },
-                  )
-                : question.isShortAnswer
-                ? ShortAnswerQuestionWidget(
-                    question: question,
-                    isAnswerSubmitted: state.isAnswerSubmitted,
-                    isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
-                    onSubmit: (text) {
-                      context.read<QuizSessionCubit>().submitShortAnswer(text);
-                    },
-                    onNext: () {
-                      context.read<QuizSessionCubit>().nextQuestion();
-                    },
-                  )
-                : question.isMatch
-                ? MatchingQuestionWidget(
-                    question: question,
-                    isAnswerSubmitted: state.isAnswerSubmitted,
-                    isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
-                    onSubmit: (matchPairs) {
-                      context.read<QuizSessionCubit>().submitMatchAnswer(
-                        matchPairs,
-                      );
-                    },
-                    onNext: () {
-                      context.read<QuizSessionCubit>().nextQuestion();
-                    },
-                  )
-                : question.isOrder
-                ? OrderQuestionWidget(
-                    question: question,
-                    isAnswerSubmitted: state.isAnswerSubmitted,
-                    isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
-                    onSubmit: (orderedIndices) {
-                      context.read<QuizSessionCubit>().submitOrderAnswer(
-                        orderedIndices,
-                      );
-                    },
-                    onNext: () {
-                      context.read<QuizSessionCubit>().nextQuestion();
-                    },
-                  )
-                : const Center(
-                    child: Text(
-                      'This question type will be implemented next.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-          ),
+          if (question.isMultipleChoice)
+            MultipleChoiceQuestionWidget(
+              question: question,
+              isAnswerSubmitted: state.isAnswerSubmitted,
+              isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
+              onSubmit: (selectedIndices) {
+                context.read<QuizSessionCubit>().submitMultipleChoiceAnswer(
+                  selectedIndices,
+                );
+              },
+              onNext: () {
+                context.read<QuizSessionCubit>().nextQuestion();
+              },
+            )
+          else if (question.isShortAnswer)
+            ShortAnswerQuestionWidget(
+              question: question,
+              isAnswerSubmitted: state.isAnswerSubmitted,
+              isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
+              onSubmit: (text) {
+                context.read<QuizSessionCubit>().submitShortAnswer(text);
+              },
+              onNext: () {
+                context.read<QuizSessionCubit>().nextQuestion();
+              },
+            )
+          else if (question.isMatch)
+            MatchingQuestionWidget(
+              question: question,
+              isAnswerSubmitted: state.isAnswerSubmitted,
+              isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
+              onSubmit: (matchPairs) {
+                context.read<QuizSessionCubit>().submitMatchAnswer(matchPairs);
+              },
+              onNext: () {
+                context.read<QuizSessionCubit>().nextQuestion();
+              },
+            )
+          else if (question.isOrder)
+            OrderQuestionWidget(
+              question: question,
+              isAnswerSubmitted: state.isAnswerSubmitted,
+              isCurrentAnswerCorrect: state.isCurrentAnswerCorrect,
+              onSubmit: (orderedIndices) {
+                context.read<QuizSessionCubit>().submitOrderAnswer(
+                  orderedIndices,
+                );
+              },
+              onNext: () {
+                context.read<QuizSessionCubit>().nextQuestion();
+              },
+            )
+          else
+            const Center(
+              child: Text(
+                'This question type will be implemented next.',
+                textAlign: TextAlign.center,
+              ),
+            ),
         ],
       ),
     );

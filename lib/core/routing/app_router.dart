@@ -230,7 +230,7 @@ final GoRouter appRouter = GoRouter(
         return BlocProvider(
           create: (_) =>
               OakQuizCubit(oakQuizRepository)
-                ..loadLessons(keyStage: 'ks2', subject: subject),
+                ..loadLessons(keyStage: 'ks1', subject: subject),
           child: CategoryQuizScreen(subject: subject),
         );
       },

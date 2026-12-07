@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/model/oak_question_model.dart';
 
@@ -19,8 +18,7 @@ class OrderQuestionWidget extends StatefulWidget {
   });
 
   @override
-  State<OrderQuestionWidget> createState() =>
-      _OrderQuestionWidgetState();
+  State<OrderQuestionWidget> createState() => _OrderQuestionWidgetState();
 }
 
 class _OrderQuestionWidgetState extends State<OrderQuestionWidget> {
@@ -70,14 +68,12 @@ class _OrderQuestionWidgetState extends State<OrderQuestionWidget> {
       children: [
         const Text(
           'Drag the items to put them in the correct order.',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-          ),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 16),
 
-        Expanded(
+        SizedBox(
+          height: 350,
           child: ReorderableListView.builder(
             itemCount: _orderedIndices.length,
             // ignore: deprecated_member_use
@@ -93,14 +89,10 @@ class _OrderQuestionWidgetState extends State<OrderQuestionWidget> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.grey.shade300,
-                  ),
+                  border: Border.all(color: Colors.grey.shade300),
                 ),
                 child: ListTile(
-                  leading: CircleAvatar(
-                    child: Text('${position + 1}'),
-                  ),
+                  leading: CircleAvatar(child: Text('${position + 1}')),
                   title: _buildAnswerContent(answer),
                   trailing: widget.isAnswerSubmitted
                       ? null
