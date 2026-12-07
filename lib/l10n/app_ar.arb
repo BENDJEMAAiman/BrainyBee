@@ -1,0 +1,11 @@
+{
+  "@@locale": "ar",
+
+  "language": "اللغة",
+  "english": "English",
+  "arabic": "العربية",
+
+  "quoteOfTheDay": "اقتباس اليوم",
+  "quoteLoading": "جارٍ تحميل اقتباس اليوم...",
+  "quoteError": "تعذر تحميل الاقتباس. اضغط للمحاولة مرة أخرى."
+}

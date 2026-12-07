@@ -1,12 +1,20 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/auth/business_logic/auth_cubit.dart';
-import 'package:mobile_app_project/firebase_options.dart';
-
 import 'package:mobile_app_project/core/dependecy_injection/repositories.dart';
+import 'package:mobile_app_project/core/locatization/locale_cubit.dart';
+import 'package:mobile_app_project/core/locatization/material_fallback_delegate.dart';
+
+import 'package:mobile_app_project/core/notifications/notification_service.dart';
 import 'package:mobile_app_project/core/routing/app_router.dart';
+import 'package:mobile_app_project/firebase_options.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +24,13 @@ Future<void> main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     debugPrint("Firebase initialized!");
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     await initializeDependencies();
+    await NotificationService(
+      FirebaseMessaging.instance,
+      FirebaseFirestore.instance,
+      FirebaseAuth.instance,
+    ).init();
   } on FirebaseException catch (e) {
     debugPrint('Firebase initialization failed: ${e.message}');
     rethrow;
@@ -43,12 +57,28 @@ class MainApp extends StatelessWidget {
           minTextAdapt: true,
           splitScreenMode: true,
           builder: (_, child) {
-            return BlocProvider(
-              create: (_) => AuthCubit(authRepository),
-              child: MaterialApp.router(
-                routerConfig: appRouter,
-                debugShowCheckedModeBanner: false,
-                theme: ThemeData(fontFamily: "Nunito"),
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider(create: (_) => AuthCubit(authRepository)),
+                BlocProvider(create: (_) => LocaleCubit(sharedPreferences)),
+              ],
+              child: BlocBuilder<LocaleCubit, Locale>(
+                builder: (context, locale) {
+                  return MaterialApp.router(
+                    routerConfig: appRouter,
+                    debugShowCheckedModeBanner: false,
+                    theme: ThemeData(fontFamily: "Nunito"),
+                    scaffoldMessengerKey: messengerKey,
+                    locale: locale,
+                    supportedLocales: AppLocalizations.supportedLocales,
+                    localizationsDelegates: const [
+                      AppLocalizations.delegate,
+                      GlobalWidgetsLocalizations.delegate,
+                      GlobalCupertinoLocalizations.delegate,
+                      MaterialFallbackLocalizationsDelegate(),
+                    ],
+                  );
+                },
               ),
             );
           },

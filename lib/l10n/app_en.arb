@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+
+  "language": "Language",
+  "english": "English",
+  "arabic": "العربية",
+
+  "quoteOfTheDay": "Quote of the day",
+  "quoteLoading": "Loading the quote of the day...",
+  "quoteError": "Could not load the quote. Tap to retry."
+}

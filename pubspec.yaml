@@ -24,6 +24,10 @@ dependencies:
   sqflite: ^2.4.6
   path: ^1.9.1
   cloud_firestore: ^7.2.0
+  firebase_messaging: ^17.1.0
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -56,13 +60,7 @@ flutter:
         - asset: assets/fonts/inter.18pt-medium.ttf
           weight: 500
 
-
-
-
-
-
-
-
+  generate: true
 
 
 
