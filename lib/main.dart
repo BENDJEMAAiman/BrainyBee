@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/auth/business_logic/auth_cubit.dart';
 import 'package:mobile_app_project/core/dependecy_injection/repositories.dart';
@@ -16,8 +17,17 @@ import 'package:mobile_app_project/core/routing/app_router.dart';
 import 'package:mobile_app_project/firebase_options.dart';
 import 'package:mobile_app_project/l10n/app_localizations.dart';
 
+/// FOR TESTING: force the app language.
+///   Locale('ar')  -> always Arabic
+///   Locale('en')  -> always English
+///   null          -> use the saved language (LocaleCubit / language switcher)
+const Locale? forcedLocale = null;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Needed by DateFormat (weekday and month names) in every language.
+  await initializeDateFormatting();
 
   try {
     await Firebase.initializeApp(
@@ -69,7 +79,7 @@ class MainApp extends StatelessWidget {
                     debugShowCheckedModeBanner: false,
                     theme: ThemeData(fontFamily: "Nunito"),
                     scaffoldMessengerKey: messengerKey,
-                    locale: locale,
+                    locale: forcedLocale ?? locale,
                     supportedLocales: AppLocalizations.supportedLocales,
                     localizationsDelegates: const [
                       AppLocalizations.delegate,
