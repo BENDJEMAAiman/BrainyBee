@@ -1,10 +1,11 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/presentation/widgets/duration_picker.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/presentation/widgets/timer_controls.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/presentation/widgets/timer_ring.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/model/timer_model.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_names.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class TimerScreen extends StatelessWidget {
   const TimerScreen({
@@ -41,6 +42,8 @@ class TimerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     final canChooseDuration =
         snapshot.status == TimerStatus.idle &&
         snapshot.phase == TimerPhase.focus;
@@ -63,10 +66,10 @@ class TimerScreen extends StatelessWidget {
                   // Page heading
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Focus timer',
-                          style: TextStyle(
+                          l10n.timerTitle,
+                          style: const TextStyle(
                             fontSize: 23,
                             fontWeight: FontWeight.w800,
                             color: AppColors.headingLarge,
@@ -94,7 +97,7 @@ class TimerScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              isBreak ? 'Break' : 'Focus',
+                              isBreak ? l10n.timerBreak : l10n.timerFocus,
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
@@ -111,8 +114,8 @@ class TimerScreen extends StatelessWidget {
 
                   Text(
                     isBreak
-                        ? 'Take a moment to recharge.'
-                        : 'Stay focused and earn your break.',
+                        ? l10n.timerSubtitleBreak
+                        : l10n.timerSubtitleFocus,
                     style: const TextStyle(
                       fontSize: 14,
                       color: AppColors.textFieldLabel,
@@ -194,6 +197,8 @@ class _HomeworkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 14,
@@ -225,9 +230,9 @@ class _HomeworkCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Working on',
-                  style: TextStyle(
+                Text(
+                  l10n.timerWorkingOn,
+                  style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.textFieldLabel,
                   ),
@@ -259,7 +264,7 @@ class _HomeworkCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                subject,
+                SubjectNames.display(subject, l10n.localeName),
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,

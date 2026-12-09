@@ -1,8 +1,7 @@
-
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/model/timer_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/presentation/widgets/timer_design.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class TimerControls extends StatelessWidget {
   const TimerControls({
@@ -22,10 +21,12 @@ class TimerControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     switch (status) {
       case TimerStatus.idle:
         return _PrimaryButton(
-          label: 'Start focus',
+          label: l10n.timerStartFocus,
           icon: Icons.play_arrow_rounded,
           onPressed: onStart,
         );
@@ -35,7 +36,7 @@ class TimerControls extends StatelessWidget {
           children: [
             Expanded(
               child: _SecondaryButton(
-                label: 'Reset',
+                label: l10n.timerReset,
                 onPressed: onReset,
               ),
             ),
@@ -43,7 +44,7 @@ class TimerControls extends StatelessWidget {
             Expanded(
               flex: 2,
               child: _PrimaryButton(
-                label: 'Pause',
+                label: l10n.timerPause,
                 icon: Icons.pause_rounded,
                 onPressed: onPause,
               ),
@@ -56,7 +57,7 @@ class TimerControls extends StatelessWidget {
           children: [
             Expanded(
               child: _SecondaryButton(
-                label: 'Reset',
+                label: l10n.timerReset,
                 onPressed: onReset,
               ),
             ),
@@ -64,7 +65,7 @@ class TimerControls extends StatelessWidget {
             Expanded(
               flex: 2,
               child: _PrimaryButton(
-                label: 'Resume',
+                label: l10n.timerResume,
                 icon: Icons.play_arrow_rounded,
                 onPressed: onResume,
               ),
@@ -99,6 +100,7 @@ class TimerFinishedPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final afterFocus = snapshot.phase == TimerPhase.focus;
 
     return Container(
@@ -129,7 +131,7 @@ class TimerFinishedPanel extends StatelessWidget {
           const SizedBox(height: 12),
 
           Text(
-            afterFocus ? 'Session complete!' : 'Break is over',
+            afterFocus ? l10n.timerSessionCompleteTitle : l10n.timerBreakOver,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 19,
@@ -142,8 +144,8 @@ class TimerFinishedPanel extends StatelessWidget {
 
           Text(
             afterFocus
-                ? 'You focused for ${snapshot.totalMinutes} minutes.'
-                : 'Ready for another round?',
+                ? l10n.timerFocusedFor(snapshot.totalMinutes)
+                : l10n.timerReadyAnotherRound,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 12,
@@ -156,24 +158,24 @@ class TimerFinishedPanel extends StatelessWidget {
           if (afterFocus) ...[
             if (hasHomework) ...[
               _PrimaryButton(
-                label: 'Mark homework as done',
+                label: l10n.timerMarkHomeworkDone,
                 icon: Icons.check_circle_outline_rounded,
                 onPressed: onMarkHomeworkDone,
               ),
               const SizedBox(height: 9),
               _SecondaryButton(
-                label: 'Start a ${TimerPresets.breakMinutes} min break',
+                label: l10n.timerStartBreak(TimerPresets.breakMinutes),
                 onPressed: onStartBreak,
               ),
             ] else
               _PrimaryButton(
-                label: 'Start a ${TimerPresets.breakMinutes} min break',
+                label: l10n.timerStartBreak(TimerPresets.breakMinutes),
                 icon: Icons.free_breakfast_outlined,
                 onPressed: onStartBreak,
               ),
           ] else
             _PrimaryButton(
-              label: 'Start another session',
+              label: l10n.timerStartAnother,
               icon: Icons.play_arrow_rounded,
               onPressed: onStartAnother,
             ),
@@ -182,9 +184,9 @@ class TimerFinishedPanel extends StatelessWidget {
 
           TextButton(
             onPressed: onFinish,
-            child: const Text(
-              'Finish',
-              style: TextStyle(
+            child: Text(
+              l10n.timerFinish,
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: TimerDesign.secondary,

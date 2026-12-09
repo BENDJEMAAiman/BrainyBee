@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/model/timer_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/presentation/widgets/timer_design.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class TimerRing extends StatelessWidget {
   const TimerRing({
@@ -12,28 +13,31 @@ class TimerRing extends StatelessWidget {
 
   final TimerSnapshot snapshot;
 
-  String get _label {
+  String _label(AppLocalizations l10n) {
     switch (snapshot.status) {
       case TimerStatus.idle:
         return snapshot.phase == TimerPhase.focus
-            ? 'Ready to focus'
-            : 'Ready for a break';
+            ? l10n.timerReadyToFocus
+            : l10n.timerReadyForBreak;
 
       case TimerStatus.running:
-        return snapshot.phase == TimerPhase.focus ? 'Focus' : 'Break';
+        return snapshot.phase == TimerPhase.focus
+            ? l10n.timerFocus
+            : l10n.timerBreak;
 
       case TimerStatus.paused:
-        return 'Paused';
+        return l10n.timerPaused;
 
       case TimerStatus.finished:
         return snapshot.phase == TimerPhase.focus
-            ? 'Session complete'
-            : 'Break is over';
+            ? l10n.timerSessionComplete
+            : l10n.timerBreakOver;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isFocus = snapshot.phase == TimerPhase.focus;
 
     final progressColor =
@@ -51,7 +55,7 @@ class TimerRing extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: 1,
           child: Semantics(
-            label: 'Time left ${snapshot.clockText}. $_label',
+            label: l10n.timerTimeLeft(snapshot.clockText, _label(l10n)),
             child: ExcludeSemantics(
               child: TweenAnimationBuilder<double>(
                 tween: Tween<double>(
@@ -87,7 +91,7 @@ class TimerRing extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        _label,
+                        _label(l10n),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,

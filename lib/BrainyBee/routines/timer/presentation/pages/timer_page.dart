@@ -7,6 +7,7 @@ import 'package:mobile_app_project/BrainyBee/routines/timer/model/timer_model.da
 import 'package:mobile_app_project/BrainyBee/routines/timer/model/timer_target.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/presentation/pages/timer_screen.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 /// The timer page, fully working. Use THIS widget wherever the page appears
 /// (later, in the router).
@@ -99,24 +100,25 @@ class _TimerViewState extends State<_TimerView> with WidgetsBindingObserver {
       return;
     }
 
+    final l10n = AppLocalizations.of(context);
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.buttonPrimary,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Stop the timer?',
-          style: TextStyle(
+        title: Text(
+          l10n.timerStopTitle,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppColors.headingLarge,
           ),
         ),
-        content: const Text(
-          'Your session is not finished yet. If you leave now, it will not '
-          'be saved.',
-          style: TextStyle(color: AppColors.textFieldLabel),
+        content: Text(
+          l10n.timerStopMessage,
+          style: const TextStyle(color: AppColors.textFieldLabel),
         ),
         actions: [
           TextButton(
@@ -124,7 +126,7 @@ class _TimerViewState extends State<_TimerView> with WidgetsBindingObserver {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textFieldLabel,
             ),
-            child: const Text('Keep going'),
+            child: Text(l10n.timerKeepGoing),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -136,9 +138,9 @@ class _TimerViewState extends State<_TimerView> with WidgetsBindingObserver {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text(
-              'Leave',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            child: Text(
+              l10n.timerLeave,
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
         ],

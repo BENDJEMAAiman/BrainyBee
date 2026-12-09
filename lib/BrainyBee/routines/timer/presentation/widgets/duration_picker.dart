@@ -1,16 +1,17 @@
-
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/model/timer_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/presentation/widgets/timer_design.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
-String formatMinutes(int minutes) {
-  if (minutes < 60) return '$minutes min';
+String formatMinutes(AppLocalizations l10n, int minutes) {
+  if (minutes < 60) return l10n.timerMinutes(minutes);
 
   final hours = minutes ~/ 60;
   final rest = minutes % 60;
 
-  return rest == 0 ? '$hours h' : '$hours h $rest min';
+  return rest == 0
+      ? l10n.timerHours(hours)
+      : l10n.timerHoursMinutes(hours, rest);
 }
 
 class DurationPicker extends StatelessWidget {
@@ -36,6 +37,7 @@ class DurationPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isCustom = !TimerPresets.focusMinutes.contains(minutes);
 
     return Wrap(
@@ -45,13 +47,13 @@ class DurationPicker extends StatelessWidget {
       children: [
         for (final preset in TimerPresets.focusMinutes)
           _DurationChip(
-            label: '$preset min',
+            label: l10n.timerMinutes(preset),
             selected: preset == minutes,
             onTap: () => onChanged(preset),
           ),
 
         _DurationChip(
-          label: isCustom ? formatMinutes(minutes) : 'Custom',
+          label: isCustom ? formatMinutes(l10n, minutes) : l10n.timerCustom,
           icon: Icons.tune_rounded,
           selected: isCustom,
           onTap: () => _openCustom(context),
@@ -184,6 +186,8 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
@@ -204,9 +208,9 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
 
             const SizedBox(height: 18),
 
-            const Text(
-              'Custom duration',
-              style: TextStyle(
+            Text(
+              l10n.timerCustomDuration,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: TimerDesign.text,
@@ -229,7 +233,7 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
                 SizedBox(
                   width: 145,
                   child: Text(
-                    formatMinutes(_minutes),
+                    formatMinutes(l10n, _minutes),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 26,
@@ -263,9 +267,9 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
                   elevation: 0,
                   shape: const StadiumBorder(),
                 ),
-                child: const Text(
-                  'Set duration',
-                  style: TextStyle(
+                child: Text(
+                  l10n.timerSetDuration,
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
