@@ -1,39 +1,16 @@
-
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/widgets/habit_progress.dart';
 import 'package:mobile_app_project/BrainyBee/routines/hub/model/hub_stats.dart';
 import 'package:mobile_app_project/BrainyBee/routines/hub/model/hub_summary.dart';
+import 'package:mobile_app_project/BrainyBee/routines/hub/presentation/widgets/daily_quote_card.dart';
 import 'package:mobile_app_project/BrainyBee/routines/hub/presentation/widgets/hub_design.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_names.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/model/focus_session_model.dart';
-import 'package:mobile_app_project/BrainyBee/routines/hub/presentation/widgets/daily_quote_card.dart';
 import 'package:mobile_app_project/core/constants/app_assets.dart';
-
-const List<String> _weekdayNames = [
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-];
-
-const List<String> _monthNames = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class HubScreen extends StatelessWidget {
   const HubScreen({
@@ -56,35 +33,37 @@ class HubScreen extends StatelessWidget {
   final VoidCallback onOpenStudies;
   final VoidCallback onStartFocus;
 
-  String _dueLabel(Homework homework) {
+  String _dueLabel(
+    Homework homework,
+    AppLocalizations l10n,
+    String localeName,
+  ) {
     final days = homework.daysUntilDue(now);
 
-    if (days < 0) {
-      final lateDays = days.abs();
-      return lateDays == 1 ? '1 day late' : '$lateDays days late';
-    }
+    if (days < 0) return l10n.hubDaysLate(days.abs());
+    if (days == 0) return l10n.hubDueToday;
+    if (days == 1) return l10n.hubDueTomorrow;
 
-    if (days == 0) return 'Due today';
-    if (days == 1) return 'Due tomorrow';
-
-    return 'Due ${_weekdayNames[homework.dueDate.weekday % 7]}';
+    final weekday = DateFormat.EEEE(localeName).format(homework.dueDate);
+    return l10n.hubDueOnDay(weekday);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final localeName = Localizations.localeOf(context).toString();
+
     final habits = stats.habits;
     final homeworkStats = stats.homework;
 
-    final todayText =
-        '${_weekdayNames[now.weekday % 7]}, '
-        '${now.day} ${_monthNames[now.month - 1]}';
+    // Example: "Monday, 7 December" / "الاثنين, 7 ديسمبر"
+    final todayText = DateFormat('EEEE, d MMMM', localeName).format(now);
 
     final today = Homework.dateOnly(now);
     final weekStart = DateTime(today.year, today.month, today.day - 6);
 
     final recentSessions = sessions.where((session) {
-      return !session.date.isBefore(weekStart) &&
-          !session.date.isAfter(today);
+      return !session.date.isBefore(weekStart) && !session.date.isAfter(today);
     }).toList();
 
     final totalMinutes = recentSessions.fold<int>(
@@ -94,9 +73,8 @@ class HubScreen extends StatelessWidget {
 
     final sessionCount = recentSessions.length;
 
-    final averageMinutes = sessionCount == 0
-        ? 0
-        : (totalMinutes / sessionCount).round();
+    final averageMinutes =
+        sessionCount == 0 ? 0 : (totalMinutes / sessionCount).round();
 
     final perfectDays = habits?.perfectDays ?? 0;
     final daysWithHabits = habits?.daysWithHabits ?? 0;
@@ -110,10 +88,6 @@ class HubScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(15, 12, 15, 28),
               children: [
-                
-
-            
-
                 // Today
                 Row(
                   children: [
@@ -121,9 +95,9 @@ class HubScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Today',
-                            style: TextStyle(
+                          Text(
+                            l10n.hubToday,
+                            style: const TextStyle(
                               fontSize: 21,
                               fontWeight: FontWeight.w800,
                               color: HubDesign.text,
@@ -148,7 +122,7 @@ class HubScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                        child: SvgPicture.asset(
+                      child: SvgPicture.asset(
                         'assets/ch15.svg',
                         width: 30,
                         height: 30,
@@ -165,7 +139,7 @@ class HubScreen extends StatelessWidget {
                   homework: summary.closestHomework,
                   dueLabel: summary.closestHomework == null
                       ? null
-                      : _dueLabel(summary.closestHomework!),
+                      : _dueLabel(summary.closestHomework!, l10n, localeName),
                   onOpen: onOpenStudies,
                 ),
 
@@ -175,12 +149,12 @@ class HubScreen extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Stats heading
-                const Row(
+                Row(
                   children: [
                     Expanded(
                       child: Text(
-                        'Your stats',
-                        style: TextStyle(
+                        l10n.hubYourStats,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: HubDesign.text,
@@ -188,8 +162,8 @@ class HubScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Last 7 days',
-                      style: TextStyle(
+                      l10n.hubLast7Days,
+                      style: const TextStyle(
                         fontSize: 11,
                         color: HubDesign.secondary,
                       ),
@@ -252,7 +226,6 @@ class HubScreen extends StatelessWidget {
   }
 }
 
-
 // ---------------------------------------------------------------------------
 // Closest homework
 // ---------------------------------------------------------------------------
@@ -270,6 +243,7 @@ class _ClosestHomeworkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final hasHomework = homework != null;
 
     return Container(
@@ -303,11 +277,11 @@ class _ClosestHomeworkCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Flexible(
+                          Flexible(
                             child: Text(
-                              'Closest homework',
+                              l10n.hubClosestHomework,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 10,
                                 color: HubDesign.yellowDark,
                               ),
@@ -351,7 +325,7 @@ class _ClosestHomeworkCard extends StatelessWidget {
                       if (homework!.subject.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
-                          homework!.subject,
+                          SubjectNames.display(homework!.subject, l10n.localeName),
                           style: const TextStyle(
                             fontSize: 11,
                             color: HubDesign.text,
@@ -360,21 +334,21 @@ class _ClosestHomeworkCard extends StatelessWidget {
                       ],
                     ],
                   )
-                : const Column(
+                : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'All caught up!',
-                        style: TextStyle(
+                        l10n.hubAllCaughtUp,
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                           color: HubDesign.text,
                         ),
                       ),
-                      SizedBox(height: 3),
+                      const SizedBox(height: 3),
                       Text(
-                        'No unfinished homework.',
-                        style: TextStyle(
+                        l10n.hubNoUnfinishedHomework,
+                        style: const TextStyle(
                           fontSize: 11,
                           color: HubDesign.text,
                         ),
@@ -393,9 +367,9 @@ class _ClosestHomeworkCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 13),
               shape: const StadiumBorder(),
             ),
-            child: const Text(
-              'Open',
-              style: TextStyle(
+            child: Text(
+              l10n.hubOpen,
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
@@ -428,13 +402,14 @@ class _HabitStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final progress = (weekPercent / 100).clamp(0.0, 1.0);
 
     return _StatCardShell(
       onTap: onTap,
       icon: Icons.checklist_rounded,
       iconBackground: HubDesign.greenSoft,
-      label: 'Habits',
+      label: l10n.hubHabits,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -447,7 +422,7 @@ class _HabitStatCard extends StatelessWidget {
             ),
           ),
           Text(
-            '$done/$total today · $bestStreak d best',
+            l10n.hubHabitsToday(done, total, bestStreak),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
@@ -490,28 +465,30 @@ class _TimerStatCard extends StatelessWidget {
   final int averageMinutes;
   final VoidCallback onTap;
 
-  String _duration(int minutes) {
+  String _duration(int minutes, AppLocalizations l10n) {
     final hours = minutes ~/ 60;
     final rest = minutes % 60;
 
-    if (hours == 0) return '${rest}m';
-    if (rest == 0) return '${hours}h';
+    if (hours == 0) return l10n.hubMinutesShort(rest);
+    if (rest == 0) return l10n.hubHoursShort(hours);
 
-    return '${hours}h ${rest}m';
+    return l10n.hubHoursMinutesShort(hours, rest);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return _StatCardShell(
       onTap: onTap,
       icon: Icons.timer_outlined,
       iconBackground: HubDesign.yellowSoft,
-      label: 'Timer',
+      label: l10n.hubTimer,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            _duration(totalMinutes),
+            _duration(totalMinutes, l10n),
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w900,
@@ -519,7 +496,7 @@ class _TimerStatCard extends StatelessWidget {
             ),
           ),
           Text(
-            '$sessions sessions · ${averageMinutes}m avg',
+            l10n.hubTimerSessions(sessions, averageMinutes),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
@@ -629,6 +606,8 @@ class _StudiesSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Material(
       color: HubDesign.card,
       borderRadius: BorderRadius.circular(20),
@@ -655,10 +634,10 @@ class _StudiesSummaryCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 9),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Studies',
-                      style: TextStyle(
+                      l10n.hubStudies,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: HubDesign.text,
@@ -675,11 +654,11 @@ class _StudiesSummaryCard extends StatelessWidget {
               if (percent != null) ...[
                 const SizedBox(height: 2),
                 Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 37),
+                    padding: const EdgeInsetsDirectional.only(start: 37),
                     child: Text(
-                      '$percent% on time this week',
+                      l10n.hubOnTimeThisWeek(percent!),
                       style: const TextStyle(
                         fontSize: 10,
                         color: HubDesign.secondary,
@@ -694,19 +673,19 @@ class _StudiesSummaryCard extends StatelessWidget {
                 children: [
                   _StudyCount(
                     value: done,
-                    label: 'Done',
+                    label: l10n.hubDone,
                     color: HubDesign.greenSoft,
                   ),
                   const SizedBox(width: 18),
                   _StudyCount(
                     value: todo,
-                    label: 'To do',
+                    label: l10n.hubToDo,
                     color: HubDesign.blueSoft,
                   ),
                   const SizedBox(width: 18),
                   _StudyCount(
                     value: late,
-                    label: 'Late',
+                    label: l10n.hubLate,
                     color: HubDesign.redSoft,
                   ),
                 ],
@@ -780,18 +759,21 @@ class _WeeklyHabitCard extends StatelessWidget {
   final int perfectDays;
   final int daysWithHabits;
 
-  static const List<String> _letters = [
-    'S',
-    'M',
-    'T',
-    'W',
-    'T',
-    'F',
-    'S',
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    // Index 0 = Sunday ... 6 = Saturday (same as `weekday % 7`).
+    final letters = [
+      l10n.dayLetterSun,
+      l10n.dayLetterMon,
+      l10n.dayLetterTue,
+      l10n.dayLetterWed,
+      l10n.dayLetterThu,
+      l10n.dayLetterFri,
+      l10n.dayLetterSat,
+    ];
+
     final totalDone = days.fold<int>(
       0,
       (sum, day) => sum + day.done,
@@ -802,9 +784,8 @@ class _WeeklyHabitCard extends StatelessWidget {
       (sum, day) => sum + day.total,
     );
 
-    final weeklyProgress = totalHabits == 0
-        ? 0.0
-        : (totalDone / totalHabits).clamp(0.0, 1.0);
+    final weeklyProgress =
+        totalHabits == 0 ? 0.0 : (totalDone / totalHabits).clamp(0.0, 1.0);
 
     final hasSevenDays = days.length == 7;
 
@@ -817,9 +798,9 @@ class _WeeklyHabitCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Weekly habit streak',
-            style: TextStyle(
+          Text(
+            l10n.hubWeeklyStreak,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
               color: HubDesign.text,
@@ -840,9 +821,9 @@ class _WeeklyHabitCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Weekly completion',
-                      style: TextStyle(
+                    Text(
+                      l10n.hubWeeklyCompletion,
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: HubDesign.text,
@@ -850,7 +831,7 @@ class _WeeklyHabitCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      '$totalDone of $totalHabits habits completed',
+                      l10n.hubHabitsCompleted(totalDone, totalHabits),
                       style: const TextStyle(
                         fontSize: 11,
                         color: HubDesign.secondary,
@@ -867,7 +848,7 @@ class _WeeklyHabitCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        '$perfectDays/$daysWithHabits perfect days',
+                        l10n.hubPerfectDays(perfectDays, daysWithHabits),
                         style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
@@ -883,7 +864,7 @@ class _WeeklyHabitCard extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          // Existing seven-day bar chart.
+          // Seven-day bar chart.
           SizedBox(
             height: 66,
             child: Row(
@@ -893,11 +874,9 @@ class _WeeklyHabitCard extends StatelessWidget {
                   Expanded(
                     child: _HabitDayBar(
                       label: hasSevenDays
-                          ? _letters[days[i].date.weekday % 7]
-                          : _letters[i],
-                      fraction: hasSevenDays
-                          ? days[i].fraction
-                          : 0,
+                          ? letters[days[i].date.weekday % 7]
+                          : letters[i],
+                      fraction: hasSevenDays ? days[i].fraction : 0,
                       isToday: i == 6,
                     ),
                   ),
