@@ -1,11 +1,422 @@
 {
   "@@locale": "en",
-
   "language": "Language",
   "english": "English",
   "arabic": "العربية",
-
   "quoteOfTheDay": "Quote of the day",
   "quoteLoading": "Loading the quote of the day...",
-  "quoteError": "Could not load the quote. Tap to retry."
+  "quoteError": "Could not load the quote. Tap to retry.",
+  "hubToday": "Today",
+  "hubClosestHomework": "Closest homework",
+  "hubAllCaughtUp": "All caught up!",
+  "hubNoUnfinishedHomework": "No unfinished homework.",
+  "hubOpen": "Open",
+  "hubYourStats": "Your stats",
+  "hubLast7Days": "Last 7 days",
+  "hubDueToday": "Due today",
+  "hubDueTomorrow": "Due tomorrow",
+  "hubDueOnDay": "Due {day}",
+  "@hubDueOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "hubDaysLate": "{count, plural, =1{1 day late} other{{count} days late}}",
+  "@hubDaysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubHabits": "Habits",
+  "hubHabitsToday": "{done}/{total} today · {best} d best",
+  "@hubHabitsToday": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "best": {
+        "type": "int"
+      }
+    }
+  },
+  "hubTimer": "Timer",
+  "hubTimerSessions": "{sessions} sessions · {average}m avg",
+  "@hubTimerSessions": {
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      },
+      "average": {
+        "type": "int"
+      }
+    }
+  },
+  "hubMinutesShort": "{minutes}m",
+  "@hubMinutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hubHoursShort": "{hours}h",
+  "@hubHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "hubHoursMinutesShort": "{hours}h {minutes}m",
+  "@hubHoursMinutesShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hubStudies": "Studies",
+  "hubOnTimeThisWeek": "{percent}% on time this week",
+  "@hubOnTimeThisWeek": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "hubDone": "Done",
+  "hubToDo": "To do",
+  "hubLate": "Late",
+  "hubWeeklyStreak": "Weekly habit streak",
+  "hubWeeklyCompletion": "Weekly completion",
+  "hubHabitsCompleted": "{done} of {total} habits completed",
+  "@hubHabitsCompleted": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hubPerfectDays": "{perfect}/{days} perfect days",
+  "@hubPerfectDays": {
+    "placeholders": {
+      "perfect": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dayLetterSun": "S",
+  "dayLetterMon": "M",
+  "dayLetterTue": "T",
+  "dayLetterWed": "W",
+  "dayLetterThu": "T",
+  "dayLetterFri": "F",
+  "dayLetterSat": "S",
+  "habitsTitle": "Habits",
+  "habitsTagline": "Small steps. Big buzz.",
+  "habitsYourHabits": "Your Habits",
+  "habitsAdd": "Add",
+  "habitsTodayDate": "Today · {date}",
+  "@habitsTodayDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsTodayDateProgress": "Today · {date} · {done} of {total} done",
+  "@habitsTodayDateProgress": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsDateProgress": "{date} · {done} of {total} done",
+  "@habitsDateProgress": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsEmptyTitle": "No habits yet",
+  "habitsEmptyMessage": "Tap Add to start your first habit.",
+  "habitsNoneThisDayTitle": "No habits on this day",
+  "habitsNoneThisDayMessage": "Your habits start on the day you created them.",
+  "habitsStreak": "{count, plural, =1{1 day streak} other{{count} day streak}}",
+  "@habitsStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsMoreOptions": "More options",
+  "habitsEdit": "Edit",
+  "habitsDelete": "Delete",
+  "habitsCancel": "Cancel",
+  "habitsDeleteTitle": "Delete “{name}”?",
+  "@habitsDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsDeleteMessage": "This permanently deletes the habit and all its progress.",
+  "habitsNewHabit": "New habit",
+  "habitsEditHabit": "Edit habit",
+  "habitsNameHint": "e.g. Read 15 minutes",
+  "habitsPickIcon": "Pick an icon",
+  "habitsSaveChanges": "Save changes",
+  "habitsAddHabit": "Add habit",
+  "habitsIconLabel": "Icon {name}",
+  "@habitsIconLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsChooseMonth": "Choose a month",
+  "habitsJumpToMonth": "Jump to another month",
+  "habitsPreviousYear": "Previous year",
+  "habitsNextYear": "Next year",
+  "habitsLegendAllDone": "All done",
+  "habitsLegendSomeDone": "Some done",
+  "habitsLegendToday": "Today",
+  "habitsLoadError": "Could not load your habits.",
+  "habitsTryAgain": "Try again",
+  "studiesTitle": "Studies",
+  "studiesSubtitle": "Homework quests and weekly timetable.",
+  "studiesTabHomework": "Homework",
+  "studiesTabTimetable": "Timetable",
+  "studiesBannerHint": "Tap to view full weekly timetable",
+  "studiesNoClassesToday": "No classes today",
+  "studiesNoMoreClassesToday": "No more classes today",
+  "studiesNowNext": "Now: {current} · Next: {next}",
+  "@studiesNowNext": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesNowNoMore": "Now: {current} · No more classes",
+  "@studiesNowNoMore": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesNextClass": "Next: {subject} ({time})",
+  "@studiesNextClass": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesLoadError": "Could not load your studies.",
+  "studiesTryAgain": "Try again",
+  "studiesAdd": "Add",
+  "studiesSectionTodo": "To do",
+  "studiesNothingLeft": "Nothing left to do. Nice work!",
+  "studiesSectionMissed": "Missed",
+  "studiesSectionDoneToday": "Done today",
+  "studiesEmptyTitle": "No homework right now",
+  "studiesEmptyMessage": "Tap Add when you get some.",
+  "studiesMarkDone": "Mark {title} as done",
+  "@studiesMarkDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesMarkNotDone": "Mark {title} as not done",
+  "@studiesMarkNotDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesStartTimer": "Start a timer",
+  "studiesDaysLate": "{count, plural, =1{1 day late} other{{count} days late}}",
+  "@studiesDaysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesDone": "Done",
+  "studiesDueToday": "Due today",
+  "studiesDueTomorrow": "Due tomorrow",
+  "studiesDueOnDay": "Due {day}",
+  "@studiesDueOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesDueOnDate": "Due {date}",
+  "@studiesDueOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesNewHomework": "New homework",
+  "studiesEditHomework": "Edit homework",
+  "studiesHomeworkHint": "e.g. Exercises 4 to 7, page 52",
+  "studiesSubject": "Subject",
+  "studiesFillTimetableFirst": "Fill in your timetable first, and your subjects will appear here.",
+  "studiesDue": "Due",
+  "studiesToday": "Today",
+  "studiesTomorrow": "Tomorrow",
+  "studiesPickDate": "Pick a date",
+  "studiesSaveChanges": "Save changes",
+  "studiesAddHomework": "Add homework",
+  "studiesDeleteHomework": "Delete homework",
+  "studiesDeleteTitle": "Delete this homework?",
+  "studiesDeleteMessage": "This cannot be undone.",
+  "studiesCancel": "Cancel",
+  "studiesDelete": "Delete",
+  "studiesWeeklyTimetable": "Weekly timetable",
+  "studiesTapCell": "Tap a cell to add or edit a subject.",
+  "studiesBreak": "BREAK",
+  "studiesCellEmpty": "empty",
+  "studiesSubjectHint": "e.g. Mathematics",
+  "studiesYourSubjects": "Your subjects",
+  "studiesClear": "Clear",
+  "studiesSave": "Save",
+  "studiesUseSubject": "Use {subject}",
+  "@studiesUseSubject": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "timerTitle": "Focus timer",
+  "timerFocus": "Focus",
+  "timerBreak": "Break",
+  "timerSubtitleBreak": "Take a moment to recharge.",
+  "timerSubtitleFocus": "Stay focused and earn your break.",
+  "timerWorkingOn": "Working on",
+  "timerReadyToFocus": "Ready to focus",
+  "timerReadyForBreak": "Ready for a break",
+  "timerPaused": "Paused",
+  "timerSessionComplete": "Session complete",
+  "timerBreakOver": "Break is over",
+  "timerTimeLeft": "Time left {time}. {label}",
+  "@timerTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "timerStartFocus": "Start focus",
+  "timerReset": "Reset",
+  "timerPause": "Pause",
+  "timerResume": "Resume",
+  "timerSessionCompleteTitle": "Session complete!",
+  "timerFocusedFor": "{count, plural, =1{You focused for 1 minute.} other{You focused for {count} minutes.}}",
+  "@timerFocusedFor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timerReadyAnotherRound": "Ready for another round?",
+  "timerMarkHomeworkDone": "Mark homework as done",
+  "timerStartBreak": "Start a {minutes} min break",
+  "@timerStartBreak": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timerStartAnother": "Start another session",
+  "timerFinish": "Finish",
+  "timerMinutes": "{minutes} min",
+  "@timerMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timerHours": "{hours} h",
+  "@timerHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "timerHoursMinutes": "{hours} h {minutes} min",
+  "@timerHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timerCustom": "Custom",
+  "timerCustomDuration": "Custom duration",
+  "timerSetDuration": "Set duration",
+  "timerStopTitle": "Stop the timer?",
+  "timerStopMessage": "Your session is not finished yet. If you leave now, it will not be saved.",
+  "timerKeepGoing": "Keep going",
+  "timerLeave": "Leave"
 }
