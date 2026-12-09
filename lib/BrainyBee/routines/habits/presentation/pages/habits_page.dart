@@ -1,4 +1,3 @@
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +6,7 @@ import 'package:mobile_app_project/BrainyBee/routines/habits/business_logic/habi
 import 'package:mobile_app_project/BrainyBee/routines/habits/data/habit_repository.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/pages/habits_screen.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 /// The Habits page.
 ///
@@ -61,6 +61,7 @@ class _HabitsViewState extends State<_HabitsView>
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<HabitCubit>();
+    final l10n = AppLocalizations.of(context);
 
     return BlocConsumer<HabitCubit, HabitState>(
       listenWhen: (previous, current) => current.errorMessage != null,
@@ -92,9 +93,9 @@ class _HabitsViewState extends State<_HabitsView>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Could not load your habits.',
-                      style: TextStyle(
+                    Text(
+                      l10n.habitsLoadError,
+                      style: const TextStyle(
                         fontSize: 16,
                         color: AppColors.headingLarge,
                       ),
@@ -108,7 +109,7 @@ class _HabitsViewState extends State<_HabitsView>
                         foregroundColor: AppColors.primaryButtonText,
                         elevation: 0,
                       ),
-                      child: const Text('Try again'),
+                      child: Text(l10n.habitsTryAgain),
                     ),
                   ],
                 ),

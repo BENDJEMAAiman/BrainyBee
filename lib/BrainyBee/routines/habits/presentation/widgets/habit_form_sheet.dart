@@ -1,8 +1,7 @@
-
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/widgets/habit_icons.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 /// What the user typed and picked in the habit form.
 class HabitFormData {
@@ -76,6 +75,8 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Padding(
       // Moves the sheet up when the keyboard opens.
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -99,7 +100,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                _isEditing ? 'Edit habit' : 'New habit',
+                _isEditing ? l10n.habitsEditHabit : l10n.habitsNewHabit,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -123,7 +124,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                   color: AppColors.headingLarge,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'e.g. Read 15 minutes',
+                  hintText: l10n.habitsNameHint,
                   hintStyle: const TextStyle(
                     color: AppColors.textFieldLabel,
                   ),
@@ -150,9 +151,9 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
               const SizedBox(height: 18),
 
               // ---- Icon picker ----
-              const Text(
-                'Pick an icon',
-                style: TextStyle(
+              Text(
+                l10n.habitsPickIcon,
+                style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textFieldLabel,
@@ -188,7 +189,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                   ),
                 ),
                 child: Text(
-                  _isEditing ? 'Save changes' : 'Add habit',
+                  _isEditing ? l10n.habitsSaveChanges : l10n.habitsAddHabit,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -218,11 +219,12 @@ class _IconChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = HabitIcons.styleFor(iconKey);
+    final l10n = AppLocalizations.of(context);
 
     return Semantics(
       button: true,
       selected: isSelected,
-      label: 'Icon $iconKey',
+      label: l10n.habitsIconLabel(iconKey),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,

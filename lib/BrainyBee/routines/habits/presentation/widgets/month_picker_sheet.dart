@@ -1,22 +1,7 @@
-
-
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
-
-const List<String> _monthShortNames = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 /// Opens a small sheet to jump to any month of any year in the allowed range.
 ///
@@ -78,6 +63,10 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final localeName = Localizations.localeOf(context).toString();
+    final isRtl = Bidi.isRtlLanguage(localeName);
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -113,22 +102,22 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Choose a month',
-                        style: TextStyle(
+                        l10n.habitsChooseMonth,
+                        style: const TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
                           color: AppColors.headingLarge,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
-                        'Jump to another month',
-                        style: TextStyle(
+                        l10n.habitsJumpToMonth,
+                        style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.textFieldLabel,
                         ),
@@ -153,9 +142,14 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    tooltip: 'Previous year',
+                    tooltip: l10n.habitsPreviousYear,
                     onPressed: _canGoBack ? () => setState(() => _year--) : null,
-                    icon: const Icon(Icons.chevron_left_rounded),
+                    // The arrow points the other way in right-to-left.
+                    icon: Icon(
+                      isRtl
+                          ? Icons.chevron_right_rounded
+                          : Icons.chevron_left_rounded,
+                    ),
                     color: AppColors.headingLarge,
                     disabledColor: AppColors.textFieldLabel,
                   ),
@@ -168,10 +162,14 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Next year',
+                    tooltip: l10n.habitsNextYear,
                     onPressed:
                         _canGoForward ? () => setState(() => _year++) : null,
-                    icon: const Icon(Icons.chevron_right_rounded),
+                    icon: Icon(
+                      isRtl
+                          ? Icons.chevron_left_rounded
+                          : Icons.chevron_right_rounded,
+                    ),
                     color: AppColors.headingLarge,
                     disabledColor: AppColors.textFieldLabel,
                   ),
@@ -190,7 +188,7 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
               children: [
                 for (var month = 1; month <= 12; month++)
                   _MonthChip(
-                    label: _monthShortNames[month - 1],
+                    label: DateFormat.MMM(localeName).format(DateTime(2000, month)),
                     enabled: _isAllowed(month),
                     selected: _year == widget.selectedMonth.year &&
                         month == widget.selectedMonth.month,

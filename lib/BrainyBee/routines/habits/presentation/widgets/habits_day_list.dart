@@ -1,33 +1,10 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/model/habit_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/widgets/habit_icons.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/widgets/habits_design.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
-
-const List<String> _weekdayNames = [
-  'Sun',
-  'Mon',
-  'Tue',
-  'Wed',
-  'Thu',
-  'Fri',
-  'Sat',
-];
-
-const List<String> _monthNames = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 enum _RowAction { edit, delete }
 
@@ -56,6 +33,7 @@ class HabitDayList extends StatelessWidget {
     BuildContext context,
     Habit habit,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -65,15 +43,15 @@ class HabitDayList extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
           ),
           title: Text(
-            'Delete "${habit.name}"?',
+            l10n.habitsDeleteTitle(habit.name),
             style: const TextStyle(
               color: HabitsDesign.text,
               fontWeight: FontWeight.w800,
             ),
           ),
-          content: const Text(
-            'This permanently deletes the habit and all its progress.',
-            style: TextStyle(
+          content: Text(
+            l10n.habitsDeleteMessage,
+            style: const TextStyle(
               color: HabitsDesign.secondaryText,
               height: 1.4,
             ),
@@ -81,13 +59,13 @@ class HabitDayList extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text(l10n.habitsCancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: AppColors.brainyRed),
+              child: Text(
+                l10n.habitsDelete,
+                style: const TextStyle(color: AppColors.brainyRed),
               ),
             ),
           ],
@@ -102,6 +80,8 @@ class HabitDayList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final localeName = Localizations.localeOf(context).toString();
     final day = Habit.dateOnly(selectedDay);
     final todayOnly = Habit.dateOnly(today);
     final isToday = day == todayOnly;
@@ -114,12 +94,22 @@ class HabitDayList extends StatelessWidget {
         .where((habit) => habit.isDoneOn(day))
         .length;
 
-    final dateText =
-        '${_weekdayNames[day.weekday % 7]}, ${day.day} ${_monthNames[day.month - 1]}';
+    // Example: "Mon, 7 Dec" / "الاثنين، 7 ديسمبر"
+    final dateText = DateFormat('E, d MMM', localeName).format(day);
 
     final subtitle = visibleHabits.isEmpty
-        ? (isToday ? 'Today · $dateText' : dateText)
-        : '${isToday ? 'Today · ' : ''}$dateText · $doneCount of ${visibleHabits.length} done';
+        ? (isToday ? l10n.habitsTodayDate(dateText) : dateText)
+        : (isToday
+            ? l10n.habitsTodayDateProgress(
+                dateText,
+                doneCount,
+                visibleHabits.length,
+              )
+            : l10n.habitsDateProgress(
+                dateText,
+                doneCount,
+                visibleHabits.length,
+              ));
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
@@ -136,9 +126,9 @@ class HabitDayList extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Your Habits',
-                      style: TextStyle(
+                    Text(
+                      l10n.habitsYourHabits,
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         color: HabitsDesign.text,
@@ -159,9 +149,9 @@ class HabitDayList extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: onAdd,
                 icon: const Icon(Icons.add_rounded, size: 15),
-                label: const Text(
-                  'Add',
-                  style: TextStyle(
+                label: Text(
+                  l10n.habitsAdd,
+                  style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                   ),
@@ -179,14 +169,14 @@ class HabitDayList extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           if (habits.isEmpty)
-            const _EmptyMessage(
-              title: 'No habits yet',
-              message: 'Tap Add to start your first habit.',
+            _EmptyMessage(
+              title: l10n.habitsEmptyTitle,
+              message: l10n.habitsEmptyMessage,
             )
           else if (visibleHabits.isEmpty)
-            const _EmptyMessage(
-              title: 'No habits on this day',
-              message: 'Your habits start on the day you created them.',
+            _EmptyMessage(
+              title: l10n.habitsNoneThisDayTitle,
+              message: l10n.habitsNoneThisDayMessage,
             )
           else
             for (var i = 0; i < visibleHabits.length; i++) ...[
@@ -243,6 +233,7 @@ class _HabitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final iconStyle = HabitIcons.styleFor(habit.iconKey);
 
     return Padding(
@@ -291,7 +282,7 @@ class _HabitRow extends StatelessWidget {
                       ),
                       const SizedBox(width: 2),
                       Text(
-                        streak == 1 ? '1 day streak' : '$streak day streak',
+                        l10n.habitsStreak(streak),
                         style: const TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w600,
@@ -307,7 +298,7 @@ class _HabitRow extends StatelessWidget {
 
           // More options
           PopupMenuButton<_RowAction>(
-            tooltip: 'More options',
+            tooltip: l10n.habitsMoreOptions,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(
               minWidth: 35,
@@ -326,14 +317,14 @@ class _HabitRow extends StatelessWidget {
                 onDelete();
               }
             },
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(
                 value: _RowAction.edit,
-                child: Text('Edit'),
+                child: Text(l10n.habitsEdit),
               ),
               PopupMenuItem(
                 value: _RowAction.delete,
-                child: Text('Delete'),
+                child: Text(l10n.habitsDelete),
               ),
             ],
           ),

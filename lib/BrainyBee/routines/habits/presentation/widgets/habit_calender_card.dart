@@ -1,35 +1,9 @@
-
-
-
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/model/habit_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/widgets/habit_progress.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/widgets/habits_design.dart';
-
-const List<String> _monthNames = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-const List<String> _weekdays = [
-  'S',
-  'M',
-  'T',
-  'W',
-  'T',
-  'F',
-  'S',
-];
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class HabitCalendarCard extends StatelessWidget {
   const HabitCalendarCard({
@@ -65,6 +39,27 @@ class HabitCalendarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final localeName = Localizations.localeOf(context).toString();
+    final isRtl = Bidi.isRtlLanguage(localeName);
+
+    // Index 0 = Sunday ... 6 = Saturday.
+    final weekdays = [
+      l10n.dayLetterSun,
+      l10n.dayLetterMon,
+      l10n.dayLetterTue,
+      l10n.dayLetterWed,
+      l10n.dayLetterThu,
+      l10n.dayLetterFri,
+      l10n.dayLetterSat,
+    ];
+
+    // The arrows point the other way in right-to-left.
+    final previousIcon =
+        isRtl ? Icons.chevron_right_rounded : Icons.chevron_left_rounded;
+    final nextIcon =
+        isRtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded;
+
     final start = _weekStart(selectedDay);
     final selected = Habit.dateOnly(selectedDay);
     final todayOnly = Habit.dateOnly(today);
@@ -104,7 +99,7 @@ class HabitCalendarCard extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          '${_monthNames[visibleMonth.month - 1]} ${visibleMonth.year}',
+                          DateFormat.yMMMM(localeName).format(visibleMonth),
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 14,
@@ -125,13 +120,13 @@ class HabitCalendarCard extends StatelessWidget {
               ),
 
               _CalendarArrow(
-                icon: Icons.chevron_left_rounded,
+                icon: previousIcon,
                 enabled: canGoBack,
                 onTap: onPreviousWeek,
               ),
 
               _CalendarArrow(
-                icon: Icons.chevron_right_rounded,
+                icon: nextIcon,
                 enabled: canGoForward,
                 onTap: onNextWeek,
               ),
@@ -144,7 +139,7 @@ class HabitCalendarCard extends StatelessWidget {
           Row(
             children: [
               const SizedBox(width: 22),
-              for (final weekday in _weekdays)
+              for (final weekday in weekdays)
                 Expanded(
                   child: Center(
                     child: Text(
@@ -167,7 +162,7 @@ class HabitCalendarCard extends StatelessWidget {
           Row(
             children: [
               _CalendarArrow(
-                icon: Icons.chevron_left_rounded,
+                icon: previousIcon,
                 enabled: canGoBack,
                 onTap: onPreviousWeek,
                 small: true,
@@ -188,7 +183,7 @@ class HabitCalendarCard extends StatelessWidget {
                 ),
 
               _CalendarArrow(
-                icon: Icons.chevron_right_rounded,
+                icon: nextIcon,
                 enabled: canGoForward,
                 onTap: onNextWeek,
                 small: true,
@@ -199,23 +194,23 @@ class HabitCalendarCard extends StatelessWidget {
           const SizedBox(height: 9),
 
           // Legend
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _LegendItem(
                 color: HabitsDesign.greenLight,
-                label: 'All done',
+                label: l10n.habitsLegendAllDone,
               ),
-              SizedBox(width: 13),
+              const SizedBox(width: 13),
               _LegendItem(
                 color: HabitsDesign.yellowLight,
-                label: 'Some done',
+                label: l10n.habitsLegendSomeDone,
               ),
-              SizedBox(width: 13),
+              const SizedBox(width: 13),
               _LegendItem(
                 color: Colors.white,
                 borderColor: HabitsDesign.blue,
-                label: 'Today',
+                label: l10n.habitsLegendToday,
               ),
             ],
           ),

@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile_app_project/BrainyBee/routines/habits/model/habit_model.dart';
@@ -8,6 +7,7 @@ import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/widget
 import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/widgets/habits_design.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/presentation/widgets/month_picker_sheet.dart';
 import 'package:mobile_app_project/core/theme/app_text_styles.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class HabitsScreen extends StatefulWidget {
   const HabitsScreen({
@@ -147,6 +147,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final selectedDay = Habit.dateOnly(_selectedDay);
     final earliestMonth = _earliestMonth;
 
@@ -168,12 +169,12 @@ class _HabitsScreenState extends State<HabitsScreen> {
               padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
               children: [
                 Text(
-                  'Habits',
+                  l10n.habitsTitle,
                   style: AppTextStyles.headingLarge,
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Small steps. Big buzz.',
+                  l10n.habitsTagline,
                   style: AppTextStyles.headingMedium,
                 ),
                 const SizedBox(height: 14),
