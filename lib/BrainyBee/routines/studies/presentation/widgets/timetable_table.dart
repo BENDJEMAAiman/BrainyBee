@@ -1,9 +1,10 @@
-
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/timetable_model.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/homework_date_text.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/studies_design.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_color.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_names.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 const double _timeColumnWidth = 42;
 const double _cellHeight = 52;
@@ -22,6 +23,8 @@ class TimetableTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final localeName = Localizations.localeOf(context).toString();
     final todayDay = TimetableLayout.dayIndexFor(now);
     final currentSlot = TimetableLayout.slotIndexFor(now);
 
@@ -50,7 +53,7 @@ class TimetableTable extends StatelessWidget {
                   subject: timetable.subjectAt(day, slot),
                   isNow: day == todayDay && slot == currentSlot,
                   semanticsLabel:
-                      '${TimetableLayout.dayNames[day]} '
+                      '${HomeworkDateText.weekdayName(day, localeName)} '
                       '${TimetableLayout.slotLabel(slot)}',
                   onTap: () => onCellTap(day, slot),
                 ),
@@ -60,7 +63,7 @@ class TimetableTable extends StatelessWidget {
       );
 
       if (slot == TimetableLayout.breakAfterSlot) {
-        rows.add(const _BreakRow());
+        rows.add(_BreakRow(label: l10n.studiesBreak));
       }
     }
 
@@ -73,19 +76,19 @@ class TimetableTable extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
-              'Weekly timetable',
+              l10n.studiesWeeklyTimetable,
               style: StudiesDesign.cardTitle,
             ),
           ),
           const SizedBox(height: 4),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
-              'Tap a cell to add or edit a subject.',
-              style: TextStyle(
+              l10n.studiesTapCell,
+              style: const TextStyle(
                 fontSize: 11,
                 color: StudiesDesign.secondary,
               ),
@@ -99,7 +102,7 @@ class TimetableTable extends StatelessWidget {
               for (var day = 0; day < TimetableLayout.dayCount; day++)
                 Expanded(
                   child: _DayHeader(
-                    label: TimetableLayout.dayShortNames[day],
+                    label: HomeworkDateText.weekdayShort(day, localeName),
                     isToday: day == todayDay,
                   ),
                 ),
@@ -147,7 +150,9 @@ class _DayHeader extends StatelessWidget {
 }
 
 class _BreakRow extends StatelessWidget {
-  const _BreakRow();
+  const _BreakRow({required this.label});
+
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -167,14 +172,19 @@ class _BreakRow extends StatelessWidget {
               ),
             ),
           ),
-          const Expanded(
+          Expanded(
             child: Center(
               child: Text(
-                'BREAK',
+                label,
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1,
+                  // Spaced capitals look good in English; Arabic letters must
+                  // stay joined.
+                  letterSpacing:
+                      Localizations.localeOf(context).languageCode == 'en'
+                          ? 1
+                          : 0,
                   color: StudiesDesign.secondary,
                 ),
               ),
@@ -201,13 +211,18 @@ class _TimetableCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final hasSubject = subject.isNotEmpty;
+    final shownSubject = SubjectNames.display(
+      subject,
+      Localizations.localeOf(context).languageCode,
+    );
 
     return Padding(
       padding: const EdgeInsets.all(2),
       child: Semantics(
         button: true,
-        label: '$semanticsLabel: ${hasSubject ? subject : 'empty'}',
+        label: '$semanticsLabel: ${hasSubject ? shownSubject : l10n.studiesCellEmpty}',
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -229,7 +244,7 @@ class _TimetableCell extends StatelessWidget {
             ),
             child: hasSubject
                 ? Text(
-                    subject,
+                    shownSubject,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,

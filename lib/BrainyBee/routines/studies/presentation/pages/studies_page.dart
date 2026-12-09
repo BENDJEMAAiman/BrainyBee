@@ -1,4 +1,3 @@
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/business_logic/studies_cubit.dart';
@@ -7,6 +6,7 @@ import 'package:mobile_app_project/BrainyBee/routines/studies/data/studies_repos
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/pages/studies_screen.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 /// The Studies page, fully working. Use THIS widget wherever the page appears.
 ///
@@ -72,6 +72,7 @@ class _StudiesViewState extends State<_StudiesView>
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<StudiesCubit>();
+    final l10n = AppLocalizations.of(context);
 
     return BlocConsumer<StudiesCubit, StudiesState>(
       // Show a message only for the state that carries an error.
@@ -104,9 +105,9 @@ class _StudiesViewState extends State<_StudiesView>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Could not load your studies.',
-                      style: TextStyle(
+                    Text(
+                      l10n.studiesLoadError,
+                      style: const TextStyle(
                         fontSize: 16,
                         color: AppColors.headingLarge,
                       ),
@@ -119,7 +120,7 @@ class _StudiesViewState extends State<_StudiesView>
                         foregroundColor: AppColors.primaryButtonText,
                         elevation: 0,
                       ),
-                      child: const Text('Try again'),
+                      child: Text(l10n.studiesTryAgain),
                     ),
                   ],
                 ),

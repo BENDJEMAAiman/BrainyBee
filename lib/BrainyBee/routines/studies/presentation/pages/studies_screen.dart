@@ -1,13 +1,14 @@
-
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/timetable_model.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/homework_date_text.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/homework_form_sheet.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/homework_list.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/studies_design.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_names.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/timetable_cell_sheet.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/timetable_table.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 enum _StudiesTab { homework, timetable }
 
@@ -51,10 +52,12 @@ class _StudiesScreenState extends State<StudiesScreen> {
   DateTime get _today => Homework.dateOnly(widget.now);
 
   Future<void> _editCell(int day, int slot) async {
+    final localeName = Localizations.localeOf(context).toString();
+
     final result = await showTimetableCellSheet(
       context,
       title:
-          '${TimetableLayout.dayNames[day]} · ${TimetableLayout.slotLabel(slot)}',
+          '${HomeworkDateText.weekdayName(day, localeName)} · ${TimetableLayout.slotLabel(slot)}',
       initial: widget.timetable.subjectAt(day, slot),
       suggestions: widget.timetable.subjects,
     );
@@ -102,11 +105,11 @@ class _StudiesScreenState extends State<StudiesScreen> {
     return '$displayHour:00';
   }
 
-  String _lessonBannerText() {
+  String _lessonBannerText(AppLocalizations l10n) {
     final dayIndex = TimetableLayout.dayIndexFor(widget.now);
 
     if (dayIndex == null) {
-      return 'No classes today';
+      return l10n.studiesNoClassesToday;
     }
 
     final currentSlot = TimetableLayout.slotIndexFor(widget.now);
@@ -116,7 +119,10 @@ class _StudiesScreenState extends State<StudiesScreen> {
     int? nextHour;
 
     if (currentSlot != null) {
-      final subject = widget.timetable.subjectAt(dayIndex, currentSlot);
+      final subject = SubjectNames.display(
+        widget.timetable.subjectAt(dayIndex, currentSlot),
+        l10n.localeName,
+      );
       if (subject.isNotEmpty) {
         currentSubject = '$subject (${_timeLabel(TimetableLayout.slotStartHours[currentSlot])})';
       }
@@ -129,7 +135,10 @@ class _StudiesScreenState extends State<StudiesScreen> {
     for (var slot = startSlot;
         slot < TimetableLayout.slotCount;
         slot++) {
-      final subject = widget.timetable.subjectAt(dayIndex, slot);
+      final subject = SubjectNames.display(
+        widget.timetable.subjectAt(dayIndex, slot),
+        l10n.localeName,
+      );
 
       if (subject.isNotEmpty) {
         nextSubject = subject;
@@ -139,22 +148,24 @@ class _StudiesScreenState extends State<StudiesScreen> {
     }
 
     if (currentSubject == null && nextSubject == null) {
-      return 'No more classes today';
+      return l10n.studiesNoMoreClassesToday;
     }
 
     if (currentSubject != null && nextSubject != null) {
-      return 'Now: $currentSubject · Next: $nextSubject';
+      return l10n.studiesNowNext(currentSubject, nextSubject);
     }
 
     if (currentSubject != null) {
-      return 'Now: $currentSubject · No more classes';
+      return l10n.studiesNowNoMore(currentSubject);
     }
 
-    return 'Next: $nextSubject (${_timeLabel(nextHour!)})';
+    return l10n.studiesNextClass(nextSubject!, _timeLabel(nextHour!));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
       final homeworkGroups = HomeworkGroups.from(
       widget.homeworks,
       _today,
@@ -171,13 +182,13 @@ class _StudiesScreenState extends State<StudiesScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
               children: [
-                const Text(
-                  'Studies',
+                Text(
+                  l10n.studiesTitle,
                   style: StudiesDesign.pageTitle,
                 ),
                 const SizedBox(height: 2),
-                const Text(
-                  'Homework quests and weekly timetable.',
+                Text(
+                  l10n.studiesSubtitle,
                   style: StudiesDesign.pageSubtitle,
                 ),
 
@@ -194,7 +205,7 @@ class _StudiesScreenState extends State<StudiesScreen> {
                 const SizedBox(height: 14),
 
                 _CurrentLessonBanner(
-                  text: _lessonBannerText(),
+                  text: _lessonBannerText(l10n),
                   onTap: () {
                     setState(() {
                       _selectedTab = _StudiesTab.timetable;
@@ -242,6 +253,8 @@ class _StudiesTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Container(
       height: 42,
       padding: const EdgeInsets.all(3),
@@ -252,14 +265,15 @@ class _StudiesTabBar extends StatelessWidget {
       child: Row(
         children: [
           _TabButton(
-            label: 'Homework',
+            label: l10n.studiesTabHomework,
             icon: Icons.assignment_outlined,
             selected: selectedTab == _StudiesTab.homework,
+            showCount: true,
             count: homeworkCount,
             onTap: () => onChanged(_StudiesTab.homework),
           ),
           _TabButton(
-            label: 'Timetable',
+            label: l10n.studiesTabTimetable,
             icon: Icons.view_week_outlined,
             selected: selectedTab == _StudiesTab.timetable,
             onTap: () => onChanged(_StudiesTab.timetable),
@@ -276,6 +290,7 @@ class _TabButton extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.onTap,
+    this.showCount = false,
     this.count,
   });
 
@@ -283,6 +298,7 @@ class _TabButton extends StatelessWidget {
   final IconData icon;
   final bool selected;
   final VoidCallback onTap;
+  final bool showCount;
   final int? count;
 
   @override
@@ -310,7 +326,7 @@ class _TabButton extends StatelessWidget {
                   color: StudiesDesign.text,
                 ),
               ),
-              if (selected && label == 'Homework') ...[
+              if (selected && showCount) ...[
                 const SizedBox(width: 6),
                 Container(
                   constraints: const BoxConstraints(minWidth: 18),
@@ -350,6 +366,8 @@ class _CurrentLessonBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Material(
       color: StudiesDesign.blueSoft,
       borderRadius: BorderRadius.circular(20),
@@ -392,9 +410,9 @@ class _CurrentLessonBanner extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
-                      'Tap to view full weekly timetable',
-                      style: TextStyle(
+                    Text(
+                      l10n.studiesBannerHint,
+                      style: const TextStyle(
                         fontSize: 11,
                         color: StudiesDesign.text,
                       ),

@@ -1,21 +1,8 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_color.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_names.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
-
-const List<String> _defaultSubjects = [
-  'Arabic',
-  'Biology',
-  'Physics & Chemistry',
-  'English',
-  'History',
-  'Mathematics',
-  'French',
-  'Geography',
-  'Islamic Education',
-  'Civics',
-  'Sport',
-];
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 Future<String?> showTimetableCellSheet(
   BuildContext context, {
@@ -61,10 +48,26 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
   bool get _hasInitial => widget.initial.trim().isNotEmpty;
   bool get _canSave => _controller.text.trim().isNotEmpty;
 
-  List<String> get _allSuggestions => {
-        ..._defaultSubjects,
-        ...widget.suggestions.where((s) => s.trim().isNotEmpty),
-      }.toList();
+  /// The built-in subjects, then the ones already in the timetable. All are
+  /// shown in the app's language, and each subject appears only once.
+  List<String> _allSuggestions(String languageCode) {
+    final result = <String>[];
+
+    final all = [
+      ...SubjectNames.defaults(languageCode),
+      for (final subject in widget.suggestions)
+        if (subject.trim().isNotEmpty)
+          SubjectNames.display(subject, languageCode),
+    ];
+
+    for (final subject in all) {
+      if (!result.any((existing) => SubjectNames.same(existing, subject))) {
+        result.add(subject);
+      }
+    }
+
+    return result;
+  }
 
   @override
   void initState() {
@@ -96,6 +99,8 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -141,7 +146,7 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                   color: AppColors.headingLarge,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'e.g. Mathematics',
+                  hintText: l10n.studiesSubjectHint,
                   hintStyle: const TextStyle(
                     color: AppColors.textFieldLabel,
                   ),
@@ -166,9 +171,9 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Your subjects',
-                style: TextStyle(
+              Text(
+                l10n.studiesYourSubjects,
+                style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textFieldLabel,
@@ -179,7 +184,9 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final subject in _allSuggestions)
+                  for (final subject in _allSuggestions(
+                      Localizations.localeOf(context).languageCode,
+                    ))
                     _SubjectChip(
                       subject: subject,
                       onTap: () => _pickSuggestion(subject),
@@ -203,9 +210,9 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        child: const Text(
-                          'Clear',
-                          style: TextStyle(
+                        child: Text(
+                          l10n.studiesClear,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -229,9 +236,9 @@ class _TimetableCellSheetState extends State<_TimetableCellSheet> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text(
-                        'Save',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.studiesSave,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -259,9 +266,11 @@ class _SubjectChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Semantics(
       button: true,
-      label: 'Use $subject',
+      label: l10n.studiesUseSubject(subject),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,

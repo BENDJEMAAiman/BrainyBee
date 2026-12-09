@@ -1,69 +1,59 @@
-
+import 'package:intl/intl.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
-/// Turns dates into the short texts shown in the homework UI.
+/// Turns dates into the short texts shown in the homework UI, in the app's
+/// language.
 class HomeworkDateText {
   HomeworkDateText._();
 
-  // DateTime.weekday: Monday = 1 ... Sunday = 7. With `% 7` Sunday becomes 0.
-  static const List<String> _weekdayNames = [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-  ];
+  /// Name of a school day. [dayIndex]: 0 = Sunday ... 6 = Saturday.
+  static String weekdayName(int dayIndex, String localeName) {
+    // 1 January 2023 was a Sunday.
+    return DateFormat.EEEE(localeName).format(DateTime(2023, 1, 1 + dayIndex));
+  }
 
-  static const List<String> _monthNames = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  /// Short name of a school day (used in the timetable header).
+  static String weekdayShort(int dayIndex, String localeName) {
+    return DateFormat.E(localeName).format(DateTime(2023, 1, 1 + dayIndex));
+  }
 
-  /// A date as text: "Mon, 2 Nov".
-  static String short(DateTime date) {
-    final weekday = _weekdayNames[date.weekday % 7].substring(0, 3);
-
-    return '$weekday, ${date.day} ${_monthNames[date.month - 1]}';
+  /// A date as text: "Mon, 2 Nov" / "الاثنين، 2 نوفمبر".
+  static String short(DateTime date, String localeName) {
+    return DateFormat('E, d MMM', localeName).format(date);
   }
 
   /// The line shown under a homework title, e.g. "Due tomorrow" or
   /// "2 days late".
-  static String dueLabel(Homework homework, DateTime today) {
+  static String dueLabel(
+    Homework homework,
+    DateTime today,
+    AppLocalizations l10n,
+    String localeName,
+  ) {
     switch (homework.statusOn(today)) {
       case HomeworkStatus.missed:
-        final days = homework.daysLate(today);
-
-        return days == 1 ? '1 day late' : '$days days late';
+        return l10n.studiesDaysLate(homework.daysLate(today));
 
       case HomeworkStatus.doneToday:
       case HomeworkStatus.archived:
-        return 'Done';
+        return l10n.studiesDone;
 
       case HomeworkStatus.todo:
         final days = homework.daysUntilDue(today);
 
-        if (days == 0) return 'Due today';
-        if (days == 1) return 'Due tomorrow';
+        if (days == 0) return l10n.studiesDueToday;
+        if (days == 1) return l10n.studiesDueTomorrow;
 
         if (days < 7) {
-          return 'Due ${_weekdayNames[homework.dueDate.weekday % 7]}';
+          return l10n.studiesDueOnDay(
+            DateFormat.EEEE(localeName).format(homework.dueDate),
+          );
         }
 
-        final due = homework.dueDate;
-
-        return 'Due ${due.day} ${_monthNames[due.month - 1]}';
+        return l10n.studiesDueOnDate(
+          DateFormat('d MMM', localeName).format(homework.dueDate),
+        );
     }
   }
 }

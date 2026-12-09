@@ -1,9 +1,10 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/homework_date_text.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_color.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_names.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 /// What the user typed and picked in the homework form.
 class HomeworkFormData {
@@ -106,14 +107,19 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
     super.dispose();
   }
 
+  /// The subjects to pick from: the ones in the timetable (each subject only
+  /// once, even if it was typed in two languages), plus the current one.
   List<String> get _subjectChoices {
-    final choices = List<String>.of(widget.subjects);
+    final choices = <String>[];
 
-    final hasCurrent = choices.any(
-      (subject) => subject.toLowerCase() == _subject.toLowerCase(),
-    );
+    for (final subject in widget.subjects) {
+      if (!choices.any((existing) => SubjectNames.same(existing, subject))) {
+        choices.add(subject);
+      }
+    }
 
-    if (_subject.isNotEmpty && !hasCurrent) {
+    if (_subject.isNotEmpty &&
+        !choices.any((existing) => SubjectNames.same(existing, _subject))) {
       choices.add(_subject);
     }
 
@@ -169,6 +175,8 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
   }
 
   Future<void> _confirmDelete() async {
+    final l10n = AppLocalizations.of(context);
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -177,17 +185,17 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        title: const Text(
-          'Delete this homework?',
-          style: TextStyle(
+        title: Text(
+          l10n.studiesDeleteTitle,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppColors.headingLarge,
           ),
         ),
-        content: const Text(
-          'This cannot be undone.',
-          style: TextStyle(
+        content: Text(
+          l10n.studiesDeleteMessage,
+          style: const TextStyle(
             color: AppColors.textFieldLabel,
           ),
         ),
@@ -197,7 +205,7 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textFieldLabel,
             ),
-            child: const Text('Cancel'),
+            child: Text(l10n.studiesCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -209,9 +217,9 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text(
-              'Delete',
-              style: TextStyle(
+            child: Text(
+              l10n.studiesDelete,
+              style: const TextStyle(
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -229,6 +237,9 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final localeName = Localizations.localeOf(context).toString();
+    final languageCode = Localizations.localeOf(context).languageCode;
     final choices = _subjectChoices;
 
     final isCustomDate = _dueDate != _today && _dueDate != _tomorrow;
@@ -258,7 +269,7 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
               const SizedBox(height: 16),
 
               Text(
-                _isEditing ? 'Edit homework' : 'New homework',
+                _isEditing ? l10n.studiesEditHomework : l10n.studiesNewHomework,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -282,7 +293,7 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                   color: AppColors.headingLarge,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'e.g. Exercises 4 to 7, page 52',
+                  hintText: l10n.studiesHomeworkHint,
                   hintStyle: const TextStyle(
                     color: AppColors.textFieldLabel,
                   ),
@@ -309,15 +320,14 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
 
               const SizedBox(height: 18),
 
-              const _Label('Subject'),
+              _Label(l10n.studiesSubject),
 
               const SizedBox(height: 8),
 
               if (choices.isEmpty)
-                const Text(
-                  'Fill in your timetable first, and your subjects will '
-                  'appear here.',
-                  style: TextStyle(
+                Text(
+                  l10n.studiesFillTimetableFirst,
+                  style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textFieldLabel,
                   ),
@@ -329,13 +339,13 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                   children: [
                     for (final subject in choices)
                       _ChoiceChip(
-                        label: subject,
+                        label: SubjectNames.display(subject, languageCode),
                         color: SubjectColors.of(subject),
                         selected:
-                            subject.toLowerCase() == _subject.toLowerCase(),
+                            SubjectNames.same(subject, _subject),
                         onTap: () {
                           final isSelected =
-                              subject.toLowerCase() == _subject.toLowerCase();
+                              SubjectNames.same(subject, _subject);
 
                           setState(() {
                             _subject = isSelected ? '' : subject;
@@ -347,7 +357,7 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
 
               const SizedBox(height: 18),
 
-              const _Label('Due'),
+              _Label(l10n.studiesDue),
 
               const SizedBox(height: 8),
 
@@ -356,7 +366,7 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                 runSpacing: 8,
                 children: [
                   _ChoiceChip(
-                    label: 'Today',
+                    label: l10n.studiesToday,
                     color: AppColors.textFieldBackground,
                     selected: _dueDate == _today,
                     onTap: () {
@@ -366,7 +376,7 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                     },
                   ),
                   _ChoiceChip(
-                    label: 'Tomorrow',
+                    label: l10n.studiesTomorrow,
                     color: AppColors.textFieldBackground,
                     selected: _dueDate == _tomorrow,
                     onTap: () {
@@ -377,8 +387,8 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                   ),
                   _ChoiceChip(
                     label: isCustomDate
-                        ? HomeworkDateText.short(_dueDate)
-                        : 'Pick a date',
+                        ? HomeworkDateText.short(_dueDate, localeName)
+                        : l10n.studiesPickDate,
                     icon: Icons.calendar_today_outlined,
                     color: AppColors.textFieldBackground,
                     selected: isCustomDate,
@@ -403,7 +413,7 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                   ),
                 ),
                 child: Text(
-                  _isEditing ? 'Save changes' : 'Add homework',
+                  _isEditing ? l10n.studiesSaveChanges : l10n.studiesAddHomework,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -419,9 +429,9 @@ class _HomeworkFormSheetState extends State<_HomeworkFormSheet> {
                     Icons.delete_outline_rounded,
                     size: 20,
                   ),
-                  label: const Text(
-                    'Delete homework',
-                    style: TextStyle(
+                  label: Text(
+                    l10n.studiesDeleteHomework,
+                    style: const TextStyle(
                       fontWeight: FontWeight.w700,
                     ),
                   ),

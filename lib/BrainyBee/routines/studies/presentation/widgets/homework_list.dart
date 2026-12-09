@@ -1,9 +1,8 @@
-
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/homework_item.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/studies_design.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class HomeworkList extends StatelessWidget {
   const HomeworkList({
@@ -60,6 +59,7 @@ class HomeworkList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final groups = HomeworkGroups.from(homeworks, today);
 
     return Container(
@@ -73,18 +73,18 @@ class HomeworkList extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Homework',
+                  l10n.studiesTabHomework,
                   style: StudiesDesign.cardTitle,
                 ),
               ),
               ElevatedButton.icon(
                 onPressed: onAdd,
                 icon: const Icon(Icons.add_rounded, size: 17),
-                label: const Text(
-                  'Add',
-                  style: TextStyle(
+                label: Text(
+                  l10n.studiesAdd,
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
@@ -105,7 +105,7 @@ class HomeworkList extends StatelessWidget {
             const _EmptyHomework()
           else ...[
             _SectionHeader(
-              title: 'To do',
+              title: l10n.studiesSectionTodo,
               count: groups.todo.length,
               icon: Icons.circle_outlined,
               color: StudiesDesign.text,
@@ -113,11 +113,11 @@ class HomeworkList extends StatelessWidget {
             ),
 
             if (groups.todo.isEmpty)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(4, 8, 4, 10),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 10),
                 child: Text(
-                  'Nothing left to do. Nice work!',
-                  style: TextStyle(
+                  l10n.studiesNothingLeft,
+                  style: const TextStyle(
                     fontSize: 12,
                     color: StudiesDesign.secondary,
                   ),
@@ -134,7 +134,7 @@ class HomeworkList extends StatelessWidget {
                 color: StudiesDesign.redSoft,
                 children: [
                   _SectionHeader(
-                    title: 'Missed',
+                    title: l10n.studiesSectionMissed,
                     count: groups.missed.length,
                     icon: Icons.error_outline_rounded,
                     color: StudiesDesign.text,
@@ -152,7 +152,7 @@ class HomeworkList extends StatelessWidget {
                 color: StudiesDesign.greenSoft,
                 children: [
                   _SectionHeader(
-                    title: 'Done today',
+                    title: l10n.studiesSectionDoneToday,
                     count: groups.doneToday.length,
                     icon: Icons.check_circle_outline_rounded,
                     color: StudiesDesign.text,
@@ -260,28 +260,30 @@ class _EmptyHomework extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 30),
+    final l10n = AppLocalizations.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 30),
       child: Column(
         children: [
-          Icon(
+          const Icon(
             Icons.task_alt_rounded,
             size: 38,
             color: StudiesDesign.blue,
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
-            'No homework right now',
-            style: TextStyle(
+            l10n.studiesEmptyTitle,
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
               color: StudiesDesign.text,
             ),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
-            'Tap Add when you get some.',
-            style: TextStyle(
+            l10n.studiesEmptyMessage,
+            style: const TextStyle(
               fontSize: 12,
               color: StudiesDesign.secondary,
             ),

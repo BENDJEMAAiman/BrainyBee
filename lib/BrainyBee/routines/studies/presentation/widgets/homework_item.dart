@@ -1,10 +1,10 @@
-
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/homework_date_text.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/studies_design.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_color.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_names.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class HomeworkItem extends StatelessWidget {
   const HomeworkItem({
@@ -25,6 +25,8 @@ class HomeworkItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final localeName = Localizations.localeOf(context).toString();
     final status = homework.statusOn(today);
 
     final isDone = status == HomeworkStatus.doneToday ||
@@ -73,7 +75,12 @@ class HomeworkItem extends StatelessWidget {
                       if (homework.subject.isNotEmpty)
                         _SubjectTag(subject: homework.subject),
                       Text(
-                        HomeworkDateText.dueLabel(homework, today),
+                        HomeworkDateText.dueLabel(
+                          homework,
+                          today,
+                          l10n,
+                          localeName,
+                        ),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: isMissed
@@ -114,10 +121,14 @@ class _CompletionCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Semantics(
       button: true,
       checked: isDone,
-      label: isDone ? 'Mark $title as not done' : 'Mark $title as done',
+      label: isDone
+          ? l10n.studiesMarkNotDone(title)
+          : l10n.studiesMarkDone(title),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -172,7 +183,10 @@ class _SubjectTag extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        subject,
+        SubjectNames.display(
+          subject,
+          Localizations.localeOf(context).languageCode,
+        ),
         style: const TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,
@@ -190,8 +204,10 @@ class _TimerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Tooltip(
-      message: 'Start a timer',
+      message: l10n.studiesStartTimer,
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onPressed,
