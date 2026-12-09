@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widgets/subject_names.dart';
 
 class SubjectColors {
   SubjectColors._();
@@ -12,7 +13,9 @@ class SubjectColors {
   ];
 
   static Color of(String subject) {
-    final name = subject.trim().toLowerCase();
+    // "Mathematics" and "الرياضيات" are the same subject, so they must get the
+    // same colour.
+    final name = SubjectNames.key(subject);
 
     if (name.isEmpty) {
       return _palette.first;
