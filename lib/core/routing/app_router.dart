@@ -89,17 +89,7 @@ final GoRouter appRouter = GoRouter(
           builder: (context, state) => const GamesHubScreen(),
         ),
 
-        // FlipMatch
-        GoRoute(
-          path: Routes.flipMatch,
-          builder: (context, state) => const FlipMatchPage(),
-        ),
-
-        // Sudoku
-        GoRoute(
-          path: Routes.sudoku,
-          builder: (context, state) => const SudokuPage(),
-        ),
+        
 
         GoRoute(
           path: Routes.profile,
@@ -235,6 +225,18 @@ final GoRouter appRouter = GoRouter(
         );
       },
     ),
+
+    // FlipMatch
+        GoRoute(
+          path: Routes.flipMatch,
+          builder: (context, state) => const FlipMatchPage(),
+        ),
+
+        // Sudoku
+        GoRoute(
+          path: Routes.sudoku,
+          builder: (context, state) => const SudokuPage(),
+        ),
 
     // Quiz Session
     GoRoute(
