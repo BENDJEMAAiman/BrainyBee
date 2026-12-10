@@ -34,5 +34,6 @@ class AppAssets {
   static const notePencil = 'assets/NotePencil.svg';
 
   static const quizResult = 'assets/quiz_result.svg';
+  static const myAppLogo = 'assets/brainyBeeLogo.png';
  
 }
