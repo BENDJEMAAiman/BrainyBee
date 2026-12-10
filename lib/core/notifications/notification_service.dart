@@ -32,10 +32,11 @@ class NotificationService {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  /// Call once after Firebase.initializeApp.
+  /// Call once after Firebase.initializeApp. It returns quickly: the
+  /// permission question and the token lookup continue in the background, so
+  /// the app never waits for them.
   Future<void> init() async {
-    // Android 13+ asks the user for permission here.
-    await _messaging.requestPermission();
+    debugPrint('FCM: init() called');
 
     // Remember each device's token under the signed-in user, so a server (or
     // the Firebase console) can send notifications to it.
@@ -48,14 +49,37 @@ class NotificationService {
     // so we show it ourselves.
     FirebaseMessaging.onMessage.listen(_showInApp);
 
-    final token = await _messaging.getToken();
-    // Copy this from the console to send a test message to this phone.
-    debugPrint('FCM token: $token');
+    unawaited(_askPermissionAndLogToken());
+  }
+
+  Future<void> _askPermissionAndLogToken() async {
+    // Android 13+ asks the user for permission here.
+    try {
+      final settings = await _messaging.requestPermission();
+      debugPrint('FCM permission: ${settings.authorizationStatus}');
+    } catch (e) {
+      debugPrint('FCM permission error: $e');
+    }
+
+    try {
+      final token = await _messaging.getToken();
+      // Copy this token to send a test message to this phone from the
+      // Firebase console (Messaging > Send test message).
+      debugPrint('=========== FCM TOKEN (copy the line below) ===========');
+      debugPrint('$token');
+      debugPrint('=======================================================');
+    } catch (e) {
+      debugPrint('FCM ERROR while getting the token: $e');
+    }
   }
 
   Future<void> _saveCurrentToken() async {
-    final token = await _messaging.getToken();
-    if (token != null) await _saveToken(token);
+    try {
+      final token = await _messaging.getToken();
+      if (token != null) await _saveToken(token);
+    } catch (e) {
+      debugPrint('FCM: could not read the token to save it: $e');
+    }
   }
 
   Future<void> _saveToken(String token) async {
