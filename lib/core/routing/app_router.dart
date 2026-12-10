@@ -247,6 +247,8 @@ final GoRouter appRouter = GoRouter(
             ..startSession(
               lesson: arguments.lesson,
               quizType: arguments.quizType.name,
+              subject: arguments.subject,
+              questions: arguments.questions,
             ),
           child: const QuizSessionScreen(),
         );

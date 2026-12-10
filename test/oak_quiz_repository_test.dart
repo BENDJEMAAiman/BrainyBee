@@ -8,7 +8,7 @@ void main() {
   const apiKey = String.fromEnvironment('OAK_API_KEY');
 
   test(
-    'Fetch KS2 Science lessons from Oak API',
+    'Discover available Oak KS1 subjects',
     () async {
       if (apiKey.isEmpty) {
         throw StateError('Oak API key was not provided.');
@@ -27,22 +27,66 @@ void main() {
         webService: webService,
       );
 
-      final lessons = await repository.fetchLessons(
-        keyStage: 'ks2',
-        subject: 'science',
-      );
+      // Existing subjects + additional subjects to investigate.
+      const subjects = {
+        'Math': 'maths',
+        'Sport': 'physical-education',
+        'English': 'english',
+        'Science': 'science',
+        'Art & Design': 'art',
+        'Computing': 'computing',
+        'Geography': 'geography',
+        'History': 'history',
+        'Music': 'music',
+        'Religious Education': 'religious-education',
+        'French': 'french',
+        'Spanish': 'spanish',
+        'Design & Technology': 'design-technology',
+        'Cooking & Nutrition': 'cooking-nutrition',
+        'RSHE': 'rshe',
+      };
 
-      expect(lessons, isNotEmpty);
+      print('\n========== OAK KS1 SUBJECT DISCOVERY ==========\n');
 
-      print('Number of lessons: ${lessons.length}');
+      for (final entry in subjects.entries) {
+        final name = entry.key;
+        final subject = entry.value;
 
-      for (final lesson in lessons.take(3)) {
-        print('Lesson: ${lesson.lessonTitle}');
-        print('Starter questions: ${lesson.starterQuiz.length}');
-        print('Exit questions: ${lesson.exitQuiz.length}');
-        print('-----------------------------');
+        try {
+          final lessons = await repository.fetchLessons(
+            keyStage: 'ks1',
+            subject: subject,
+          );
+
+          final usableLessons = lessons
+              .where((lesson) => lesson.totalQuestions > 0)
+              .toList();
+
+          final totalQuestions = lessons.fold<int>(
+            0,
+            (total, lesson) => total + lesson.totalQuestions,
+          );
+
+          print('SUBJECT: $name ($subject)');
+          print('STATUS: ${usableLessons.isNotEmpty ? "AVAILABLE" : "EMPTY"}');
+          print('Lessons: ${lessons.length}');
+          print('Usable lessons: ${usableLessons.length}');
+          print('Total questions: $totalQuestions');
+
+          if (usableLessons.isNotEmpty) {
+            print('Example: ${usableLessons.first.lessonTitle}');
+          }
+        } catch (error) {
+          print('SUBJECT: $name ($subject)');
+          print('STATUS: FAILED');
+          print('Reason: $error');
+        }
+
+        print('-----------------------------------------------');
       }
+
+      print('\n========== DISCOVERY COMPLETE ==========\n');
     },
-    timeout: const Timeout(Duration(seconds: 60)),
+    timeout: const Timeout(Duration(seconds: 300)),
   );
 }

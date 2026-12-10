@@ -33,5 +33,6 @@ class AppAssets {
   static const tresor = 'assets/tresor.svg';
   static const notePencil = 'assets/NotePencil.svg';
 
+  static const quizResult = 'assets/quiz_result.svg';
  
 }

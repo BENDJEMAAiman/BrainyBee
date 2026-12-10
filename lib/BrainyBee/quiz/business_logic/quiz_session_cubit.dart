@@ -14,32 +14,39 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
   // 1. Start a quiz session.
   bool startSession({
     required OakLessonModel lesson,
+    required String subject,
     required String quizType,
+    List<OakQuestionModel>? questions,
   }) {
     final normalizedType = quizType.toLowerCase();
 
-    late final List<OakQuestionModel> questions;
+    late final List<OakQuestionModel> originalQuestions;
 
     if (normalizedType == 'starter') {
-      questions = lesson.starterQuiz;
+      originalQuestions = lesson.starterQuiz;
     } else if (normalizedType == 'exit') {
-      questions = lesson.exitQuiz;
+      originalQuestions = lesson.exitQuiz;
     } else {
       throw ArgumentError('Invalid quiz type. Use starter or exit.');
     }
 
-    if (questions.isEmpty) {
+    // Use the provided questions for retry sessions.
+    // Otherwise, use the original quiz questions.
+    final sessionQuestions = questions ?? originalQuestions;
+
+    if (sessionQuestions.isEmpty) {
       return false;
     }
 
     emit(
       QuizSessionInProgress(
+        subject: subject,
         lesson: lesson,
         quizType: normalizedType,
-        questions: questions,
+        questions: sessionQuestions,
         currentQuestionIndex: 0,
         answers: List.generate(
-          questions.length,
+          sessionQuestions.length,
           (_) => const QuizSessionAnswer.empty(),
         ),
       ),
@@ -191,6 +198,7 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
 
     emit(
       QuizSessionInProgress(
+        subject: session.subject,
         lesson: session.lesson,
         quizType: session.quizType,
         questions: session.questions,
@@ -215,8 +223,11 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
         QuizSessionCompleted(
           lesson: session.lesson,
           quizType: session.quizType,
+          questions: session.questions,
+          answers: session.answers,
           totalQuestions: session.totalQuestions,
           correctAnswers: session.correctAnswers,
+          subject: session.subject,
         ),
       );
 
@@ -230,6 +241,7 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
         questions: session.questions,
         currentQuestionIndex: session.currentQuestionIndex + 1,
         answers: session.answers,
+        subject: session.subject,
       ),
     );
   }

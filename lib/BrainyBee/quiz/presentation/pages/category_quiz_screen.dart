@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -12,23 +11,16 @@ import 'package:mobile_app_project/core/routing/routes.dart';
 class CategoryQuizScreen extends StatelessWidget {
   final String subject;
 
-  const CategoryQuizScreen({
-    super.key,
-    required this.subject,
-  });
+  const CategoryQuizScreen({super.key, required this.subject});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(subject),
-      ),
+      appBar: AppBar(title: Text(subject)),
       body: BlocBuilder<OakQuizCubit, OakQuizState>(
         builder: (context, state) {
           if (state is OakQuizLoading) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (state is OakQuizError) {
@@ -36,23 +28,16 @@ class CategoryQuizScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
-                    Icons.error_outline,
-                    size: 48,
-                    color: Colors.red,
-                  ),
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
                   const SizedBox(height: 16),
-                  Text(
-                    state.message,
-                    textAlign: TextAlign.center,
-                  ),
+                  Text(state.message, textAlign: TextAlign.center),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () {
                       context.read<OakQuizCubit>().loadLessons(
-                            keyStage: 'ks2',
-                            subject: subject,
-                          );
+                        keyStage: 'ks1',
+                        subject: subject,
+                      );
                     },
                     child: const Text('Try Again'),
                   ),
@@ -78,9 +63,7 @@ class CategoryQuizScreen extends StatelessWidget {
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
                     title: Text(lesson.lessonTitle),
-                    subtitle: Text(
-                      '${lesson.totalQuestions} questions',
-                    ),
+                    subtitle: Text('${lesson.totalQuestions} questions'),
                     trailing: const Icon(Icons.arrow_forward_ios),
                     onTap: () {
                       _showQuizTypeSheet(context, lesson);
@@ -97,10 +80,7 @@ class CategoryQuizScreen extends StatelessWidget {
     );
   }
 
-  void _showQuizTypeSheet(
-    BuildContext context,
-    OakLessonModel lesson,
-  ) {
+  void _showQuizTypeSheet(BuildContext context, OakLessonModel lesson) {
     showModalBottomSheet(
       context: context,
       builder: (sheetContext) {
@@ -123,18 +103,12 @@ class CategoryQuizScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.play_circle_outline),
                   title: const Text('Starter Quiz'),
-                  subtitle: Text(
-                    '${lesson.starterQuiz.length} questions',
-                  ),
+                  subtitle: Text('${lesson.starterQuiz.length} questions'),
                   enabled: lesson.hasStarterQuiz,
                   onTap: lesson.hasStarterQuiz
                       ? () {
                           Navigator.pop(sheetContext);
-                          _openQuizSession(
-                            context,
-                            lesson,
-                            QuizType.starter,
-                          );
+                          _openQuizSession(context, lesson, QuizType.starter);
                         }
                       : null,
                 ),
@@ -143,18 +117,12 @@ class CategoryQuizScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.flag_outlined),
                   title: const Text('Exit Quiz'),
-                  subtitle: Text(
-                    '${lesson.exitQuiz.length} questions',
-                  ),
+                  subtitle: Text('${lesson.exitQuiz.length} questions'),
                   enabled: lesson.hasExitQuiz,
                   onTap: lesson.hasExitQuiz
                       ? () {
                           Navigator.pop(sheetContext);
-                          _openQuizSession(
-                            context,
-                            lesson,
-                            QuizType.exit,
-                          );
+                          _openQuizSession(context, lesson, QuizType.exit);
                         }
                       : null,
                 ),
@@ -176,6 +144,7 @@ class CategoryQuizScreen extends StatelessWidget {
       extra: QuizSessionArguments(
         lesson: lesson,
         quizType: quizType,
+        subject: subject,
       ),
     );
   }
