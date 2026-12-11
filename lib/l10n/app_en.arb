@@ -1,0 +1,98 @@
+﻿{
+  "appTitle": "BrainyBee",
+  "profile": "Profile",
+  "settings": "Settings",
+  "language": "Language",
+  "english": "English",
+  "french": "French",
+  "arabic": "Arabic",
+  "games": "Games",
+  "gameHistory": "Game History",
+  "back": "Back",
+  "save": "Save",
+  "cancel": "Cancel",
+  "pause": "Pause",
+"points": "{count} points",
+"gameTitle": "Game!",
+"gameSubtitle": "Ready for today's adventure?",
+"@points": {
+  "placeholders": {
+    "count": {
+      "type": "int"
+    }
+  }
+},
+
+"refreshHistory": "Refresh history",
+"historyLoadError": "Unable to load game history.",
+"tryAgain": "Try again",
+"noGamesCompleted": "No games completed yet.",
+"difficultyLabel": "Difficulty",
+"scoreLabel": "Score",
+"movesLabel": "Moves",
+"mistakesLabel": "Mistakes",
+"timeLabel": "Time",
+"playedLabel": "Played",
+"elapsedTime": "{minutes}m {seconds}s",
+"@elapsedTime": {
+  "placeholders": {
+    "minutes": {"type": "int"},
+    "seconds": {"type": "int"}
+  }
+},
+"pairsLabel": "Pairs",
+"flipMatch": "Flip Match",
+"gamePaused": "Game Paused",
+"pauseMessage": "Take a break! Resume whenever you are ready.",
+"resume": "Resume",
+"restart": "Restart",
+"exit": "Exit",
+"amazingWork": "Amazing Work!",
+"allPairsFound": "You found all the matching pairs!",
+"playAgain": "Play Again",
+"backToMenu": "Back to Menu",
+"chooseDifficulty": "Choose your difficulty",
+"flipMatchDescription": "Find all matching pairs and test your memory!",
+"difficultyEasy": "Easy",
+"difficultyMedium": "Medium",
+"difficultyHard": "Hard",
+"pairsCount": "{count} pairs",
+"gridSize": "{size} × {size} grid",
+"@pairsCount": {
+  "placeholders": {
+    "count": {
+      "type": "int"
+    }
+  }
+},
+"@gridSize": {
+  "placeholders": {
+    "size": {
+      "type": "int"
+    }
+  }
+},
+"myGames": "My Games",
+"gamesSubtitle": "Ready for today's adventure",
+"memoryCategory": "Memory",
+"logicCategory": "Logic",
+"resultsCategory": "Results",
+"dailyBrainGoal": "DAILY BRAIN GOAL",
+"dailyBrainGoalDescription": "Play FlipMatch & Sudoku • +50 pts",
+"sudokuGamePaused": "Game Paused",
+"sudokuPauseMessage": "Take a little break! Resume whenever you are ready.",
+"sudokuResumeGame": "Resume Game",
+"sudokuWellDone": "Well Done!",
+"sudokuLevelLabel": "Level",
+"sudokuMenu": "Menu",
+"sudokuPlayAgain": "Play again",
+"sudokuMaster": "SUDOKU MASTER",
+"sudokuTime": "TIME",
+"sudokuMistakes": "MISTAKES",
+"sudokuHints": "HINTS",
+"sudokuErase": "Erase",
+"sudokuHint": "Hint",
+"sudokuInstruction": "Fill every row, column & box!",
+"sudokuMode": "Mode",
+"sudokuMenuDescription": "Challenge your mind and complete the grid!"
+}

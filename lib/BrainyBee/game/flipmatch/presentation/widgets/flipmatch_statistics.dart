@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class GameStatistics extends StatelessWidget {
   final int moves;
@@ -27,26 +28,28 @@ class GameStatistics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Row(
       children: [
         Expanded(
           child: _StatisticItem(
             icon: Icons.touch_app_rounded,
-            label: 'Moves',
+            label: l10n.movesLabel,
             value: moves.toString(),
           ),
         ),
         Expanded(
           child: _StatisticItem(
             icon: Icons.timer_rounded,
-            label: 'Time',
+            label: l10n.timeLabel,
             value: formattedTime,
           ),
         ),
         Expanded(
           child: _StatisticItem(
             icon: Icons.check_circle_rounded,
-            label: 'Pairs',
+            label: l10n.pairsLabel,
             value: '$matchedPairs/$totalPairs',
           ),
         ),

@@ -1,7 +1,10 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:mobile_app_project/BrainyBee/game/data/games_database.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/business_logic/flip_match_cubit.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/business_logic/flip_match_state.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/data/flip_match_repository.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/flipmatch_config.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/pages/flipmatch_screen.dart';
@@ -13,8 +16,9 @@ class FlipMatchPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => FlipMatchCubit(
+      create: (_) => FlipMatchCubit(
         FlipMatchRepository(),
+        GamesDatabase.instance,
       ),
       child: const _FlipMatchView(),
     );
@@ -42,7 +46,9 @@ class _FlipMatchViewState extends State<_FlipMatchView> {
   void _exitGame() {
     final cubit = context.read<FlipMatchCubit>();
 
-    cubit.pauseGame();
+    if (cubit.state.status == FlipMatchStatus.playing) {
+      cubit.pauseGame();
+    }
 
     setState(() {
       selectedConfig = null;

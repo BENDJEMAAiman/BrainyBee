@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/flipmatch_config.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class DifficultyCard extends StatelessWidget {
   final Difficulty difficulty;
@@ -40,6 +41,22 @@ class DifficultyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    String difficultyName;
+
+    switch (difficulty) {
+      case Difficulty.easy:
+        difficultyName = l10n.difficultyEasy;
+        break;
+      case Difficulty.medium:
+        difficultyName = l10n.difficultyMedium;
+        break;
+      case Difficulty.hard:
+        difficultyName = l10n.difficultyHard;
+        break;
+    }
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -79,7 +96,7 @@ class DifficultyCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    config.name,
+                    difficultyName,
                     style: TextStyle(
                       fontSize: 17.sp,
                       fontWeight: FontWeight.bold,
@@ -88,8 +105,8 @@ class DifficultyCard extends StatelessWidget {
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    '${config.pairs} pairs • '
-                    '${config.gridSize} × ${config.gridSize} grid',
+                    '${l10n.pairsCount(config.pairs)} • '
+                    '${l10n.gridSize(config.gridSize)}',
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: AppColors.headingMedium,

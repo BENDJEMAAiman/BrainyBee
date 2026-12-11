@@ -5,12 +5,15 @@ import 'package:go_router/go_router.dart';
 
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/game_header.dart';
 import 'package:mobile_app_project/core/routing/routes.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class GamesHubScreen extends StatelessWidget {
   const GamesHubScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -27,7 +30,7 @@ class GamesHubScreen extends StatelessWidget {
               SizedBox(height: 30.h),
 
               Text(
-                'My Games',
+                l10n.myGames,
                 style: TextStyle(
                   fontSize: 20.sp,
                   fontWeight: FontWeight.bold,
@@ -38,7 +41,7 @@ class GamesHubScreen extends StatelessWidget {
               SizedBox(height: 8.h),
 
               Text(
-                "Ready for today's adventure",
+                l10n.gamesSubtitle,
                 style: TextStyle(
                   fontSize: 13.sp,
                   color: const Color(0xFF3C3C3C),
@@ -48,8 +51,8 @@ class GamesHubScreen extends StatelessWidget {
               SizedBox(height: 25.h),
 
               _GameOptionCard(
-                title: 'FlipMatch',
-                category: 'Memory',
+                title: l10n.flipMatch,
+                category: l10n.memoryCategory,
                 icon: Icons.psychology_alt,
                 iconColor: const Color(0xFF875200),
                 categoryColor: const Color(0xFF48C900),
@@ -60,16 +63,27 @@ class GamesHubScreen extends StatelessWidget {
 
               _GameOptionCard(
                 title: 'Sudoku',
-                category: 'Logic',
+                category: l10n.logicCategory,
                 icon: Icons.grid_on,
                 iconColor: const Color(0xFF875200),
                 categoryColor: const Color(0xFF45B8F5),
                 onTap: () => context.push(Routes.sudoku),
               ),
 
+              SizedBox(height: 14.h),
+
+              _GameOptionCard(
+                title: l10n.gameHistory,
+                category: l10n.resultsCategory,
+                icon: Icons.history,
+                iconColor: const Color(0xFF875200),
+                categoryColor: const Color(0xFFFFA000),
+                onTap: () => context.push(Routes.gameHistory),
+              ),
+
               SizedBox(height: 16.h),
 
-              _DailyBrainGoal(),
+              const _DailyBrainGoal(),
             ],
           ),
         ),
@@ -165,6 +179,8 @@ class _DailyBrainGoal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       height: 70.h,
       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -188,7 +204,7 @@ class _DailyBrainGoal extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'DAILY BRAIN GOAL',
+                  l10n.dailyBrainGoal,
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
@@ -199,7 +215,7 @@ class _DailyBrainGoal extends StatelessWidget {
                 SizedBox(height: 4.h),
 
                 Text(
-                  'Play FlipMatch & Sudoku • +50 pts',
+                  l10n.dailyBrainGoalDescription,
                   style: TextStyle(
                     fontSize: 10.sp,
                     color: const Color(0xFF245B35),

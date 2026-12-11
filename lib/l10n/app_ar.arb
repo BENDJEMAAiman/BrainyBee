@@ -1,0 +1,98 @@
+﻿{
+  "appTitle": "BrainyBee",
+  "profile": "الملف الشخصي",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "english": "الإنجليزية",
+  "french": "الفرنسية",
+  "arabic": "العربية",
+  "games": "الألعاب",
+  "gameHistory": "سجل الألعاب",
+  "back": "رجوع",
+  "save": "حفظ",
+  "cancel": "إلغاء",
+  "pause": "إيقاف مؤقت",
+"points": "{count} نقطة",
+"gameTitle": "لعبة!",
+"gameSubtitle": "هل أنت مستعد لمغامرة اليوم؟",
+"@points": {
+  "placeholders": {
+    "count": {
+      "type": "int"
+    }
+  }
+},
+
+"refreshHistory": "تحديث السجل",
+"historyLoadError": "تعذر تحميل سجل الألعاب.",
+"tryAgain": "حاول مرة أخرى",
+"noGamesCompleted": "لم يتم إكمال أي لعبة بعد.",
+"difficultyLabel": "الصعوبة",
+"scoreLabel": "النقاط",
+"movesLabel": "الحركات",
+"mistakesLabel": "الأخطاء",
+"timeLabel": "الوقت",
+"playedLabel": "تاريخ اللعب",
+"elapsedTime": "{minutes} د {seconds} ث",
+"@elapsedTime": {
+  "placeholders": {
+    "minutes": {"type": "int"},
+    "seconds": {"type": "int"}
+  }
+},
+"pairsLabel": "الأزواج",
+"flipMatch": "لعبة الذاكرة",
+"gamePaused": "اللعبة متوقفة مؤقتًا",
+"pauseMessage": "خذ استراحة! يمكنك المتابعة عندما تكون مستعدًا.",
+"resume": "متابعة",
+"restart": "إعادة اللعب",
+"exit": "خروج",
+"amazingWork": "عمل رائع!",
+"allPairsFound": "لقد وجدت جميع الأزواج المتطابقة!",
+"playAgain": "العب مرة أخرى",
+"backToMenu": "العودة إلى القائمة",
+"chooseDifficulty": "اختر مستوى الصعوبة",
+"flipMatchDescription": "اعثر على جميع الأزواج المتطابقة واختبر ذاكرتك!",
+"difficultyEasy": "سهل",
+"difficultyMedium": "متوسط",
+"difficultyHard": "صعب",
+"pairsCount": "{count} أزواج",
+"gridSize": "شبكة {size} × {size}",
+"@pairsCount": {
+  "placeholders": {
+    "count": {
+      "type": "int"
+    }
+  }
+},
+"@gridSize": {
+  "placeholders": {
+    "size": {
+      "type": "int"
+    }
+  }
+},
+"myGames": "ألعابي",
+"gamesSubtitle": "هل أنت مستعد لمغامرة اليوم؟",
+"memoryCategory": "الذاكرة",
+"logicCategory": "المنطق",
+"resultsCategory": "النتائج",
+"dailyBrainGoal": "هدف العقل اليومي",
+"dailyBrainGoalDescription": "العب FlipMatch وSudoku • +50 نقطة",
+"sudokuGamePaused": "اللعبة متوقفة مؤقتًا",
+"sudokuPauseMessage": "خذ استراحة قصيرة! يمكنك المتابعة عندما تكون مستعدًا.",
+"sudokuResumeGame": "متابعة اللعبة",
+"sudokuWellDone": "أحسنت!",
+"sudokuLevelLabel": "المستوى",
+"sudokuMenu": "القائمة",
+"sudokuPlayAgain": "العب مرة أخرى",
+"sudokuMaster": "خبير السودوكو",
+"sudokuTime": "الوقت",
+"sudokuMistakes": "الأخطاء",
+"sudokuHints": "التلميحات",
+"sudokuErase": "مسح",
+"sudokuHint": "تلميح",
+"sudokuInstruction": "املأ كل صف وعمود ومربع!",
+"sudokuMode": "وضع",
+"sudokuMenuDescription": "تحدَّ عقلك وأكمل الشبكة!"
+}

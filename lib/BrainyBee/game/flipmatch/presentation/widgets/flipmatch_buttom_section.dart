@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class GameBottomSection extends StatelessWidget {
   final VoidCallback onPause;
@@ -15,6 +16,8 @@ class GameBottomSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Row(
       children: [
         Expanded(
@@ -36,7 +39,7 @@ class GameBottomSection extends StatelessWidget {
                 ),
                 SizedBox(width: 8.w),
                 Text(
-                  '$points points',
+                  l10n.points(points),
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
@@ -51,7 +54,7 @@ class GameBottomSection extends StatelessWidget {
         ElevatedButton.icon(
           onPressed: onPause,
           icon: const Icon(Icons.pause_rounded),
-          label: const Text('Pause'),
+          label: Text(l10n.pause),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.amberMain,
             foregroundColor: Colors.white,

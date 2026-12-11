@@ -29,6 +29,7 @@ class Routes {
 
   static const String flipMatch = '/game/flip-match';
   static const String sudoku = '/game/sudoku';
+static const String gameHistory = '/game/history';
 
   // Legal pages
   static const String terms = '/terms';

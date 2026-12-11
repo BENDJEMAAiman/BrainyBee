@@ -1,0 +1,98 @@
+﻿{
+  "appTitle": "BrainyBee",
+  "profile": "Profil",
+  "settings": "Paramètres",
+  "language": "Langue",
+  "english": "Anglais",
+  "french": "Français",
+  "arabic": "Arabe",
+  "games": "Jeux",
+  "gameHistory": "Historique des jeux",
+  "back": "Retour",
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "pause": "Pause",
+"points": "{count} points",
+"gameTitle": "Game!",
+"gameSubtitle": "Ready for today's adventure?",
+"@points": {
+  "placeholders": {
+    "count": {
+      "type": "int"
+    }
+  }
+},
+
+"refreshHistory": "Actualiser l'historique",
+"historyLoadError": "Impossible de charger l'historique des jeux.",
+"tryAgain": "Réessayer",
+"noGamesCompleted": "Aucun jeu terminé pour le moment.",
+"difficultyLabel": "Difficulté",
+"scoreLabel": "Score",
+"movesLabel": "Coups",
+"mistakesLabel": "Erreurs",
+"timeLabel": "Temps",
+"playedLabel": "Joué le",
+"elapsedTime": "{minutes} min {seconds} s",
+"@elapsedTime": {
+  "placeholders": {
+    "minutes": {"type": "int"},
+    "seconds": {"type": "int"}
+  }
+},
+"pairsLabel": "Paires",
+"flipMatch": "Jeu de mémoire",
+"gamePaused": "Jeu en pause",
+"pauseMessage": "Fais une pause ! Reprends quand tu es prêt.",
+"resume": "Reprendre",
+"restart": "Recommencer",
+"exit": "Quitter",
+"amazingWork": "Excellent travail !",
+"allPairsFound": "Tu as trouvé toutes les paires !",
+"playAgain": "Rejouer",
+"backToMenu": "Retour au menu",
+"chooseDifficulty": "Choisissez votre difficulté",
+"flipMatchDescription": "Trouvez toutes les paires et testez votre mémoire !",
+"difficultyEasy": "Facile",
+"difficultyMedium": "Moyen",
+"difficultyHard": "Difficile",
+"pairsCount": "{count} paires",
+"gridSize": "Grille de {size} × {size}",
+"@pairsCount": {
+  "placeholders": {
+    "count": {
+      "type": "int"
+    }
+  }
+},
+"@gridSize": {
+  "placeholders": {
+    "size": {
+      "type": "int"
+    }
+  }
+},
+"myGames": "Mes jeux",
+"gamesSubtitle": "Prêt pour l'aventure d'aujourd'hui",
+"memoryCategory": "Mémoire",
+"logicCategory": "Logique",
+"resultsCategory": "Résultats",
+"dailyBrainGoal": "OBJECTIF CÉRÉBRAL QUOTIDIEN",
+"dailyBrainGoalDescription": "Jouez à FlipMatch et Sudoku • +50 pts",
+"sudokuGamePaused": "Jeu en pause",
+"sudokuPauseMessage": "Faites une petite pause ! Reprenez quand vous êtes prêt.",
+"sudokuResumeGame": "Reprendre le jeu",
+"sudokuWellDone": "Bravo !",
+"sudokuLevelLabel": "Niveau",
+"sudokuMenu": "Menu",
+"sudokuPlayAgain": "Rejouer",
+"sudokuMaster": "MAÎTRE DU SUDOKU",
+"sudokuTime": "TEMPS",
+"sudokuMistakes": "ERREURS",
+"sudokuHints": "INDICES",
+"sudokuErase": "Effacer",
+"sudokuHint": "Indice",
+"sudokuInstruction": "Remplissez chaque ligne, colonne et bloc !",
+"sudokuMode": "Mode",
+"sudokuMenuDescription": "Faites travailler votre esprit et complétez la grille !"
+}

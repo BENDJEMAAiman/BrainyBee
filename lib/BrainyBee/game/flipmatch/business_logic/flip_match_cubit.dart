@@ -1,14 +1,20 @@
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mobile_app_project/BrainyBee/game/data/games_database.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/business_logic/flip_match_state.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/data/flip_match_repository.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/flipmatch_config.dart';
 
 class FlipMatchCubit extends Cubit<FlipMatchState> {
   final FlipMatchRepository _repository;
+  final GamesDatabase _database;
 
-  FlipMatchCubit(this._repository) : super(const FlipMatchState());
+  FlipMatchCubit(
+    this._repository,
+    this._database,
+  ) : super(const FlipMatchState());
 
   Timer? _timer;
   GameConfig? _config;
@@ -44,13 +50,11 @@ class FlipMatchCubit extends Cubit<FlipMatchState> {
       return;
     }
 
-    // Start the timer when the first card is flipped.
     if (!_timerStarted) {
       _startTimer();
     }
 
     final updatedCards = List.of(state.cards);
-
     updatedCards[index] = card.copyWith(isFlipped: true);
 
     final flippedIndices = updatedCards
@@ -83,13 +87,11 @@ class FlipMatchCubit extends Cubit<FlipMatchState> {
       ),
     );
 
-    // Check whether the cards match.
     if (firstCard.symbol == secondCard.symbol) {
       updatedCards[firstIndex] = firstCard.copyWith(isMatched: true);
       updatedCards[secondIndex] = secondCard.copyWith(isMatched: true);
 
       final newMatchedPairs = state.matchedPairs + 1;
-
       final hasWon = newMatchedPairs == _config!.pairs;
 
       if (hasWon) {
@@ -104,11 +106,28 @@ class FlipMatchCubit extends Cubit<FlipMatchState> {
           status: hasWon ? FlipMatchStatus.won : FlipMatchStatus.playing,
         ),
       );
+
+      if (hasWon && !isClosed && currentSession == _sessionId) {
+        final result = {
+          'game_name': 'Flip Match',
+          'difficulty': _config!.name,
+          'score': newMatchedPairs * 100,
+          'moves': state.moves,
+          'mistakes': state.moves - newMatchedPairs,
+          'elapsed_seconds': state.elapsedSeconds,
+          'played_at': DateTime.now().toIso8601String(),
+        };
+
+        // Save the result locally.
+        try {
+          await _database.saveResult(result);
+        } catch (e) {
+          // Local history errors should not prevent the game from finishing.
+        }
+      }
     } else {
-      // Give the player time to see the incorrect pair.
       await Future.delayed(const Duration(milliseconds: 800));
 
-      // Ignore outdated operations after restarting or closing the game.
       if (isClosed || currentSession != _sessionId) return;
 
       final currentCards = List.of(state.cards);
@@ -126,7 +145,6 @@ class FlipMatchCubit extends Cubit<FlipMatchState> {
   }
 
   // Start the game timer.
-
   void _startTimer() {
     _timer?.cancel();
     _timerStarted = true;
@@ -143,7 +161,6 @@ class FlipMatchCubit extends Cubit<FlipMatchState> {
     if (state.status != FlipMatchStatus.playing) return;
 
     _timer?.cancel();
-
     emit(state.copyWith(status: FlipMatchStatus.paused));
   }
 

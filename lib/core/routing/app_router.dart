@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 // Main application pages
 
+import 'package:mobile_app_project/BrainyBee/game/history/presentation/pages/game_history_screen.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/pages/flip_match_page.dart';
 import 'package:mobile_app_project/BrainyBee/game/hub/presentation/pages/game_hub_screen.dart';
 import 'package:mobile_app_project/BrainyBee/game/sudoku/presentation/pages/sudoku_page.dart';
@@ -83,6 +84,11 @@ final GoRouter appRouter = GoRouter(
           builder: (context, state) => const GamesHubScreen(),
         ),
 
+       //GameHistory
+        GoRoute(
+         path: Routes.gameHistory,
+         builder: (context, state) => const GameHistoryScreen(),
+        ),
         // FlipMatch
         GoRoute(
           path: Routes.flipMatch,
@@ -204,6 +210,7 @@ final GoRouter appRouter = GoRouter(
         return CheckEmailPage(email: email);
       },
     ),
+
 
     // Congratulations
     GoRoute(

@@ -6,6 +6,7 @@ enum SudokuStatus {
   initial,
   loading,
   playing,
+  paused,
   completed,
 }
 
@@ -17,6 +18,8 @@ class SudokuState {
   final int? selectedCol;
   final int mistakes;
   final int hintsUsed;
+  final int elapsedSeconds;
+  final int moves;
 
   const SudokuState({
     this.status = SudokuStatus.initial,
@@ -26,6 +29,8 @@ class SudokuState {
     this.selectedCol,
     this.mistakes = 0,
     this.hintsUsed = 0,
+    this.elapsedSeconds = 0,
+    this.moves = 0,
   });
 
   SudokuState copyWith({
@@ -36,6 +41,8 @@ class SudokuState {
     int? selectedCol,
     int? mistakes,
     int? hintsUsed,
+    int? elapsedSeconds,
+    int? moves,
   }) {
     return SudokuState(
       status: status ?? this.status,
@@ -45,6 +52,8 @@ class SudokuState {
       selectedCol: selectedCol ?? this.selectedCol,
       mistakes: mistakes ?? this.mistakes,
       hintsUsed: hintsUsed ?? this.hintsUsed,
+      elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
+      moves: moves ?? this.moves,
     );
   }
 }

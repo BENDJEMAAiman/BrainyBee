@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:mobile_app_project/BrainyBee/game/sudoku/model/sudoku_config.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class SudokuMenuScreen extends StatelessWidget {
   final ValueChanged<SudokuConfig> onDifficultySelected;
@@ -42,6 +43,8 @@ class SudokuMenuScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -65,7 +68,7 @@ class SudokuMenuScreen extends StatelessWidget {
               SizedBox(height: 12.h),
 
               Text(
-                'Choose your difficulty',
+                l10n.chooseDifficulty,
                 style: TextStyle(
                   fontSize: 20.sp,
                   fontWeight: FontWeight.bold,
@@ -76,7 +79,7 @@ class SudokuMenuScreen extends StatelessWidget {
               SizedBox(height: 8.h),
 
               Text(
-                'Challenge your mind and complete the grid!',
+                l10n.sudokuMenuDescription,
                 style: TextStyle(
                   fontSize: 13.sp,
                   color: AppColors.headingMedium,
@@ -115,6 +118,24 @@ class _SudokuDifficultyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    String difficultyName;
+
+    switch (config.name.toLowerCase()) {
+      case 'easy':
+        difficultyName = l10n.difficultyEasy;
+        break;
+      case 'medium':
+        difficultyName = l10n.difficultyMedium;
+        break;
+      case 'hard':
+        difficultyName = l10n.difficultyHard;
+        break;
+      default:
+        difficultyName = config.name;
+    }
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20.r),
@@ -150,7 +171,7 @@ class _SudokuDifficultyCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    config.name,
+                    difficultyName,
                     style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
@@ -161,7 +182,7 @@ class _SudokuDifficultyCard extends StatelessWidget {
                   SizedBox(height: 5.h),
 
                   Text(
-                    '${config.size} × ${config.size} grid',
+                    l10n.gridSize(config.size),
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: AppColors.headingMedium,

@@ -2,13 +2,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mobile_app_project/BrainyBee/game/flipmatch/business_logic/flip_match_cubit.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/business_logic/flip_match_state.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/business_logic/flip_match_cubit.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/flipmatch_config.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/flipmatch_buttom_section.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/flipmatch_statistics.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/memory_card.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class GameScreen extends StatelessWidget {
   final GameConfig config;
@@ -30,6 +31,7 @@ class GameScreen extends StatelessWidget {
 
   void _showPauseDialog(BuildContext context) {
     final cubit = context.read<FlipMatchCubit>();
+    final l10n = AppLocalizations.of(context)!;
 
     cubit.pauseGame();
 
@@ -38,29 +40,29 @@ class GameScreen extends StatelessWidget {
       barrierDismissible: false,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Game Paused'),
-          content: const Text('Take a break! Your progress is saved.'),
+          title: Text(l10n.gamePaused),
+          content: Text(l10n.pauseMessage),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
                 cubit.resumeGame();
               },
-              child: const Text('Resume'),
+              child: Text(l10n.resume),
             ),
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
                 cubit.restartGame();
               },
-              child: const Text('Restart'),
+              child: Text(l10n.restart),
             ),
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
                 onExit();
               },
-              child: const Text('Exit'),
+              child: Text(l10n.exit),
             ),
           ],
         );
@@ -68,20 +70,27 @@ class GameScreen extends StatelessWidget {
     );
   }
 
-  void _showVictoryDialog(BuildContext context, FlipMatchState state) {
+  void _showVictoryDialog(
+    BuildContext context,
+    FlipMatchState state,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Amazing Work!'),
+          title: Text(l10n.amazingWork),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('You found all the matching pairs!'),
+              Text(l10n.allPairsFound),
               SizedBox(height: 16.h),
-              Text('Moves: ${state.moves}'),
-              Text('Time: ${_formatTime(state.elapsedSeconds)}'),
+              Text('${l10n.movesLabel}: ${state.moves}'),
+              Text(
+                '${l10n.timeLabel}: ${_formatTime(state.elapsedSeconds)}',
+              ),
             ],
           ),
           actions: [
@@ -90,14 +99,14 @@ class GameScreen extends StatelessWidget {
                 Navigator.pop(dialogContext);
                 context.read<FlipMatchCubit>().restartGame();
               },
-              child: const Text('Play Again'),
+              child: Text(l10n.playAgain),
             ),
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
                 onExit();
               },
-              child: const Text('Back to Menu'),
+              child: Text(l10n.backToMenu),
             ),
           ],
         );
@@ -107,6 +116,8 @@ class GameScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocConsumer<FlipMatchCubit, FlipMatchState>(
       listenWhen: (previous, current) =>
           previous.status != current.status &&
@@ -125,7 +136,6 @@ class GameScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  // Game title and exit button.
                   Row(
                     children: [
                       IconButton(
@@ -134,7 +144,7 @@ class GameScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: Text(
-                          'Flip Match',
+                          l10n.flipMatch,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 22.sp,
@@ -143,16 +153,12 @@ class GameScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      IconButton(
-                        onPressed: () => _showPauseDialog(context),
-                        icon: const Icon(Icons.pause_circle_outline_rounded),
-                      ),
+                      SizedBox(width: 48.w),
                     ],
                   ),
 
                   SizedBox(height: 12.h),
 
-                  // Game statistics.
                   GameStatistics(
                     moves: state.moves,
                     elapsedSeconds: state.elapsedSeconds,
@@ -162,7 +168,6 @@ class GameScreen extends StatelessWidget {
 
                   SizedBox(height: 20.h),
 
-                  // Memory card grid.
                   Expanded(
                     child: GridView.builder(
                       itemCount: state.cards.length,
@@ -190,10 +195,9 @@ class GameScreen extends StatelessWidget {
 
                   SizedBox(height: 16.h),
 
-                  // Bottom controls.
                   GameBottomSection(
                     onPause: () => _showPauseDialog(context),
-                    points: 0,
+                    points: state.matchedPairs * 100,
                   ),
                 ],
               ),

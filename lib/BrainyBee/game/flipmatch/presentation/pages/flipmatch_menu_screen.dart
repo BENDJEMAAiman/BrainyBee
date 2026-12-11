@@ -5,6 +5,7 @@ import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/flipmatch_conf
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/difficulty_card.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/game_header.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class MenuScreen extends StatelessWidget {
   final ValueChanged<GameConfig> onDifficultySelected;
@@ -34,6 +35,8 @@ class MenuScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -50,7 +53,7 @@ class MenuScreen extends StatelessWidget {
               SizedBox(height: 30.h),
 
               Text(
-                'Choose your difficulty',
+                l10n.chooseDifficulty,
                 style: TextStyle(
                   fontSize: 20.sp,
                   fontWeight: FontWeight.bold,
@@ -61,7 +64,7 @@ class MenuScreen extends StatelessWidget {
               SizedBox(height: 8.h),
 
               Text(
-                'Find all matching pairs and test your memory!',
+                l10n.flipMatchDescription,
                 style: TextStyle(
                   fontSize: 13.sp,
                   color: AppColors.headingMedium,

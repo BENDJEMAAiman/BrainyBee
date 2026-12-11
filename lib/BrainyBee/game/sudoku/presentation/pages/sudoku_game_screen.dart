@@ -1,12 +1,10 @@
 
-import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mobile_app_project/BrainyBee/game/sudoku/business_logic/sudoku_cubit.dart';
 import 'package:mobile_app_project/BrainyBee/game/sudoku/business_logic/sudoku_state.dart';
-
-
+import 'package:mobile_app_project/l10n/app_localizations.dart';
 
 class SudokuGameScreen extends StatefulWidget {
   final VoidCallback onExit;
@@ -26,37 +24,26 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
   final Color orange = const Color(0xFFFFA000);
   final Color dark = const Color(0xFF17243B);
 
-  Timer? timer;
-  int seconds = 0;
-  bool paused = false;
   bool completionDialogShown = false;
 
-  @override
-  void initState() {
-    super.initState();
-
-    timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || paused) return;
-
-      final status = context.read<SudokuCubit>().state.status;
-
-      if (status == SudokuStatus.playing) {
-        setState(() => seconds++);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    super.dispose();
-  }
-
-  String get timeText {
+  String timeText(int seconds) {
     final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
     final remainingSeconds = (seconds % 60).toString().padLeft(2, '0');
 
     return '$minutes:$remainingSeconds';
+  }
+
+  String localizedDifficulty(String name, AppLocalizations l10n) {
+    switch (name.toLowerCase()) {
+      case 'easy':
+        return l10n.difficultyEasy;
+      case 'medium':
+        return l10n.difficultyMedium;
+      case 'hard':
+        return l10n.difficultyHard;
+      default:
+        return name;
+    }
   }
 
   void _newGame() {
@@ -65,19 +52,18 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
 
     if (config == null) return;
 
-    setState(() {
-      seconds = 0;
-      paused = false;
-      completionDialogShown = false;
-    });
-
+    completionDialogShown = false;
     cubit.startGame(config);
   }
 
   void _pause() {
-    if (paused) return;
+    final cubit = context.read<SudokuCubit>();
 
-    setState(() => paused = true);
+    if (cubit.state.status != SudokuStatus.playing) return;
+
+    cubit.pauseGame();
+
+    final l10n = AppLocalizations.of(context)!;
 
     showDialog(
       context: context,
@@ -86,12 +72,12 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22.r),
         ),
-        title: const Text(
-          'Game Paused',
+        title: Text(
+          l10n.sudokuGamePaused,
           textAlign: TextAlign.center,
         ),
-        content: const Text(
-          'Take a little break! Your progress is saved.',
+        content: Text(
+          l10n.sudokuPauseMessage,
           textAlign: TextAlign.center,
         ),
         actionsAlignment: MainAxisAlignment.center,
@@ -99,22 +85,32 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(dialogContext);
-              setState(() => paused = false);
+              cubit.resumeGame();
             },
-            child: const Text('Resume Game'),
+            child: Text(l10n.sudokuResumeGame),
           ),
         ],
       ),
     );
   }
 
+  void _exitGame() {
+    final cubit = context.read<SudokuCubit>();
+
+    if (cubit.state.status == SudokuStatus.playing) {
+      cubit.pauseGame();
+    }
+
+    widget.onExit();
+  }
+
   void _showWinDialog(SudokuState state) {
     if (completionDialogShown) return;
 
     completionDialogShown = true;
-    timer?.cancel();
 
     final config = state.config!;
+    final l10n = AppLocalizations.of(context)!;
 
     showDialog(
       context: context,
@@ -132,7 +128,7 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
             ),
             SizedBox(height: 8.h),
             Text(
-              'Well Done!',
+              l10n.sudokuWellDone,
               style: TextStyle(
                 fontSize: 23.sp,
                 fontWeight: FontWeight.bold,
@@ -144,9 +140,21 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _result('Level', config.name, config.color),
-            _result('Time', timeText, Colors.blue),
-            _result('Mistakes', '${state.mistakes}', orange),
+            _result(
+              l10n.sudokuLevelLabel,
+              localizedDifficulty(config.name, l10n),
+              config.color,
+            ),
+            _result(
+              l10n.sudokuTime,
+              timeText(state.elapsedSeconds),
+              Colors.blue,
+            ),
+            _result(
+              l10n.sudokuMistakes,
+              '${state.mistakes}',
+              orange,
+            ),
           ],
         ),
         actions: [
@@ -155,30 +163,18 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
               Navigator.pop(dialogContext);
               widget.onExit();
             },
-            child: const Text('Menu'),
+            child: Text(l10n.sudokuMenu),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(dialogContext);
               _newGame();
-
-              timer = Timer.periodic(
-                const Duration(seconds: 1),
-                (_) {
-                  if (!mounted || paused) return;
-
-                  if (context.read<SudokuCubit>().state.status ==
-                      SudokuStatus.playing) {
-                    setState(() => seconds++);
-                  }
-                },
-              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: green,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Play again'),
+            child: Text(l10n.sudokuPlayAgain),
           ),
         ],
       ),
@@ -206,6 +202,8 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocConsumer<SudokuCubit, SudokuState>(
       listenWhen: (previous, current) =>
           previous.status != SudokuStatus.completed &&
@@ -229,8 +227,8 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
           body: SafeArea(
             child: Column(
               children: [
-                _header(state),
-                _stats(state),
+                _header(state, l10n),
+                _stats(state, l10n),
                 Expanded(
                   child: Center(
                     child: Padding(
@@ -255,8 +253,8 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
                     ),
                   ),
                 ),
-                _numberPad(state),
-                _bottom(),
+                _numberPad(state, l10n),
+                _bottom(l10n),
               ],
             ),
           ),
@@ -265,7 +263,7 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
     );
   }
 
-  Widget _header(SudokuState state) {
+  Widget _header(SudokuState state, AppLocalizations l10n) {
     return Container(
       color: Colors.white,
       padding: EdgeInsets.symmetric(
@@ -276,13 +274,13 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
         children: [
           _headerButton(
             Icons.arrow_back,
-            widget.onExit,
+            _exitGame,
           ),
           const Spacer(),
           Column(
             children: [
               Text(
-                '${state.config!.name} Mode',
+                '${localizedDifficulty(state.config!.name, l10n)} ${l10n.sudokuMode}',
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
@@ -291,7 +289,7 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
               ),
               SizedBox(height: 2.h),
               Text(
-                'SUDOKU MASTER',
+                l10n.sudokuMaster,
                 style: TextStyle(
                   fontSize: 9.sp,
                   color: const Color(0xFFB77B24),
@@ -331,24 +329,29 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
     );
   }
 
-  Widget _stats(SudokuState state) {
+  Widget _stats(SudokuState state, AppLocalizations l10n) {
     return Padding(
       padding: EdgeInsets.fromLTRB(12.w, 7.h, 12.w, 3.h),
       child: Row(
         children: [
-          _stat(Icons.timer, timeText, 'TIME', Colors.blue),
+          _stat(
+            Icons.timer,
+            timeText(state.elapsedSeconds),
+            l10n.sudokuTime,
+            Colors.blue,
+          ),
           SizedBox(width: 7.w),
           _stat(
             Icons.error_outline,
             '${state.mistakes}',
-            'MISTAKES',
+            l10n.sudokuMistakes,
             orange,
           ),
           SizedBox(width: 7.w),
           _stat(
             Icons.lightbulb_outline,
             '${3 - state.hintsUsed}',
-            'HINTS',
+            l10n.sudokuHints,
             green,
           ),
         ],
@@ -517,7 +520,7 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
     );
   }
 
-  Widget _numberPad(SudokuState state) {
+  Widget _numberPad(SudokuState state, AppLocalizations l10n) {
     final size = state.config!.size;
 
     return Padding(
@@ -573,7 +576,7 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
               Expanded(
                 child: _action(
                   Icons.backspace_outlined,
-                  'Erase',
+                  l10n.sudokuErase,
                   orange,
                   () => context.read<SudokuCubit>().clearCell(),
                 ),
@@ -582,7 +585,7 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
               Expanded(
                 child: _action(
                   Icons.lightbulb_outline,
-                  'Hint',
+                  l10n.sudokuHint,
                   green,
                   () => context.read<SudokuCubit>().useHint(),
                 ),
@@ -626,14 +629,14 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
     );
   }
 
-  Widget _bottom() {
+  Widget _bottom(AppLocalizations l10n) {
     return Padding(
       padding: EdgeInsets.fromLTRB(12.w, 2.h, 12.w, 4.h),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              'Fill every row, column & box!',
+              l10n.sudokuInstruction,
               style: TextStyle(
                 color: Colors.blueGrey,
                 fontSize: 10.sp,
@@ -648,7 +651,7 @@ class _SudokuGameScreenState extends State<SudokuGameScreen> {
               size: 16.sp,
             ),
             label: Text(
-              'Pause',
+              l10n.pause,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,
