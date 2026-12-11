@@ -1,6 +1,6 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/game_header.dart';
 
 import 'package:mobile_app_project/BrainyBee/game/sudoku/model/sudoku_config.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
@@ -8,10 +8,7 @@ import 'package:mobile_app_project/core/theme/app_colors.dart';
 class SudokuMenuScreen extends StatelessWidget {
   final ValueChanged<SudokuConfig> onDifficultySelected;
 
-  const SudokuMenuScreen({
-    super.key,
-    required this.onDifficultySelected,
-  });
+  const SudokuMenuScreen({super.key, required this.onDifficultySelected});
 
   static const Map<Difficulty, SudokuConfig> _gameConfigs = {
     Difficulty.easy: SudokuConfig(
@@ -43,26 +40,16 @@ class SudokuMenuScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.buttonPrimary,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: 20.w,
-            vertical: 20.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Sudoku',
-                style: TextStyle(
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.headingLarge,
-                ),
-              ),
+              GameHeader(),
 
-              SizedBox(height: 12.h),
+              SizedBox(height: 30.h),
 
               Text(
                 'Choose your difficulty',
@@ -108,10 +95,7 @@ class _SudokuDifficultyCard extends StatelessWidget {
   final SudokuConfig config;
   final VoidCallback onTap;
 
-  const _SudokuDifficultyCard({
-    required this.config,
-    required this.onTap,
-  });
+  const _SudokuDifficultyCard({required this.config, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -119,10 +103,7 @@ class _SudokuDifficultyCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20.r),
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: 20.w,
-          vertical: 18.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
         decoration: BoxDecoration(
           color: const Color(0xFFF3F6FF),
           borderRadius: BorderRadius.circular(20.r),
