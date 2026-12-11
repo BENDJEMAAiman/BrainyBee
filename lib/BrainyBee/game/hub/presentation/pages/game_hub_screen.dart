@@ -1,10 +1,12 @@
-
+import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/game_header.dart';
+import 'package:mobile_app_project/core/constants/app_assets.dart';
 import 'package:mobile_app_project/core/routing/routes.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 class GamesHubScreen extends StatelessWidget {
   const GamesHubScreen({super.key});
@@ -15,10 +17,7 @@ class GamesHubScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: 20.w,
-            vertical: 20.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -50,9 +49,8 @@ class GamesHubScreen extends StatelessWidget {
               _GameOptionCard(
                 title: 'FlipMatch',
                 category: 'Memory',
-                icon: Icons.psychology_alt,
-                iconColor: const Color(0xFF875200),
-                categoryColor: const Color(0xFF48C900),
+                icon: SvgPicture.asset(AppAssets.flipmatchIcon),
+                categoryColor: AppColors.flipMatchLabel,
                 onTap: () => context.push(Routes.flipMatch),
               ),
 
@@ -61,9 +59,8 @@ class GamesHubScreen extends StatelessWidget {
               _GameOptionCard(
                 title: 'Sudoku',
                 category: 'Logic',
-                icon: Icons.grid_on,
-                iconColor: const Color(0xFF875200),
-                categoryColor: const Color(0xFF45B8F5),
+                icon: SvgPicture.asset(AppAssets.sudokuIcon),
+                categoryColor: AppColors.sudokuLabel,
                 onTap: () => context.push(Routes.sudoku),
               ),
 
@@ -81,8 +78,7 @@ class GamesHubScreen extends StatelessWidget {
 class _GameOptionCard extends StatelessWidget {
   final String title;
   final String category;
-  final IconData icon;
-  final Color iconColor;
+  final Widget icon;
   final Color categoryColor;
   final VoidCallback onTap;
 
@@ -90,7 +86,6 @@ class _GameOptionCard extends StatelessWidget {
     required this.title,
     required this.category,
     required this.icon,
-    required this.iconColor,
     required this.categoryColor,
     required this.onTap,
   });
@@ -116,11 +111,7 @@ class _GameOptionCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 42.sp,
-              color: iconColor,
-            ),
+            SizedBox(width: 42.sp, height: 42.sp, child: icon),
 
             SizedBox(width: 20.w),
 
@@ -136,10 +127,7 @@ class _GameOptionCard extends StatelessWidget {
             ),
 
             Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 13.w,
-                vertical: 6.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 6.h),
               decoration: BoxDecoration(
                 color: categoryColor,
                 borderRadius: BorderRadius.circular(20.r),
@@ -169,16 +157,12 @@ class _DailyBrainGoal extends StatelessWidget {
       height: 70.h,
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       decoration: BoxDecoration(
-        color: const Color(0xFF48C900),
+        color: AppColors.flipMatchLabel,
         borderRadius: BorderRadius.circular(18.r),
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.emoji_events,
-            size: 38.sp,
-            color: const Color(0xFFFFA91F),
-          ),
+          Icon(Icons.emoji_events, size: 38.sp, color: const Color(0xFFFFA91F)),
 
           SizedBox(width: 12.w),
 
@@ -192,7 +176,7 @@ class _DailyBrainGoal extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF245B35),
+                    color: AppColors.headingMedium,
                   ),
                 ),
 
@@ -202,7 +186,7 @@ class _DailyBrainGoal extends StatelessWidget {
                   'Play FlipMatch & Sudoku • +50 pts',
                   style: TextStyle(
                     fontSize: 10.sp,
-                    color: const Color(0xFF245B35),
+                    color: AppColors.headingMedium,
                   ),
                 ),
               ],

@@ -58,14 +58,7 @@ class GameHeader extends StatelessWidget {
               fit: BoxFit.contain,
             ),
 
-            SizedBox(width: 24.w),
-
-            SvgPicture.asset(
-              AppAssets.heartIcon,
-              width: 28.w,
-              height: 28.h,
-              fit: BoxFit.contain,
-            ),
+            
 
             
           ],
