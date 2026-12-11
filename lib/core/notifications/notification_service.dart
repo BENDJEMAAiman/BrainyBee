@@ -23,8 +23,17 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('Background notification: ${message.notification?.title}');
 }
 
-/// Firebase Cloud Messaging (FCM): permission, device token, and showing
-/// notifications received while the app is open.
+/// Firebase Cloud Messaging (FCM): permission, device registration and
+/// showing notifications received while the app is open.
+///
+/// firebase_messaging 17 replaces the old "FCM token" (getToken) with the
+/// Firebase Installation ID (FID): register() + the onRegistered stream.
+/// The FID can be pasted in the Firebase console exactly like a token
+/// (Messaging > Send test message).
+///
+/// Android needs this line inside <application> in AndroidManifest.xml:
+///   <meta-data android:name="firebase_messaging_installation_id_enabled"
+///              android:value="true" />
 class NotificationService {
   NotificationService(this._messaging, this._firestore, this._auth);
 
@@ -32,27 +41,40 @@ class NotificationService {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
+  String? _installationId;
+
   /// Call once after Firebase.initializeApp. It returns quickly: the
-  /// permission question and the token lookup continue in the background, so
+  /// permission question and the registration continue in the background, so
   /// the app never waits for them.
   Future<void> init() async {
     debugPrint('FCM: init() called');
 
-    // Remember each device's token under the signed-in user, so a server (or
-    // the Firebase console) can send notifications to it.
+    // Subscribe BEFORE register(), so the event is not missed.
+    _messaging.onRegistered.listen(
+      (id) {
+        _installationId = id;
+        debugPrint('=========== FCM INSTALLATION ID (copy the line below) ===========');
+        debugPrint(id);
+        debugPrint('==================================================================');
+        unawaited(_saveId(id));
+      },
+      onError: (Object error) => debugPrint('FCM ERROR (onRegistered): $error'),
+    );
+
+    // After sign-in, remember this device under the signed-in user.
     _auth.authStateChanges().listen((user) {
-      if (user != null) unawaited(_saveCurrentToken());
+      final id = _installationId;
+      if (user != null && id != null) unawaited(_saveId(id));
     });
-    _messaging.onTokenRefresh.listen((token) => unawaited(_saveToken(token)));
 
     // Notification received while the app is open: Android does not show it,
     // so we show it ourselves.
     FirebaseMessaging.onMessage.listen(_showInApp);
 
-    unawaited(_askPermissionAndLogToken());
+    unawaited(_registerDevice());
   }
 
-  Future<void> _askPermissionAndLogToken() async {
+  Future<void> _registerDevice() async {
     // Android 13+ asks the user for permission here.
     try {
       final settings = await _messaging.requestPermission();
@@ -62,27 +84,14 @@ class NotificationService {
     }
 
     try {
-      final token = await _messaging.getToken();
-      // Copy this token to send a test message to this phone from the
-      // Firebase console (Messaging > Send test message).
-      debugPrint('=========== FCM TOKEN (copy the line below) ===========');
-      debugPrint('$token');
-      debugPrint('=======================================================');
+      await _messaging.register();
+      debugPrint('FCM: register() finished');
     } catch (e) {
-      debugPrint('FCM ERROR while getting the token: $e');
+      debugPrint('FCM ERROR (register): $e');
     }
   }
 
-  Future<void> _saveCurrentToken() async {
-    try {
-      final token = await _messaging.getToken();
-      if (token != null) await _saveToken(token);
-    } catch (e) {
-      debugPrint('FCM: could not read the token to save it: $e');
-    }
-  }
-
-  Future<void> _saveToken(String token) async {
+  Future<void> _saveId(String id) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -90,14 +99,15 @@ class NotificationService {
           .collection('users')
           .doc(uid)
           .collection('fcm_tokens')
-          .doc(token)
+          .doc(id)
           .set({
-        'token': token,
+        'token': id,
+        'type': 'installation_id',
         'platform': defaultTargetPlatform.name,
         'updatedAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      debugPrint('Saving the FCM token failed: $e');
+      debugPrint('Saving the FCM id failed: $e');
     }
   }
 
