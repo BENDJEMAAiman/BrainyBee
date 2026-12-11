@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:mobile_app_project/BrainyBee/routines/studies/data/studies_repository.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/homework_model.dart';
 import 'package:mobile_app_project/BrainyBee/routines/studies/model/timetable_model.dart';
-import 'package:mobile_app_project/core/cloud/cloud_sync.dart';
-import 'package:mobile_app_project/core/databases/app_database.dart';
+import 'package:mobile_app_project/core/cloud/remote_store.dart';
+import 'package:mobile_app_project/core/database/local_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Timetable and homework stored in SQLite, with a copy sent to Firestore.
-class SqliteStudiesRepository implements StudiesRepository {
+class SqliteStudiesRepository implements StudiesRepository, CloudSyncable {
   SqliteStudiesRepository._(
     this._db,
     this._cloud,
@@ -19,8 +19,8 @@ class SqliteStudiesRepository implements StudiesRepository {
   /// Call once at startup. Also moves data saved by the old shared_preferences
   /// version into the database (only the first time).
   static Future<SqliteStudiesRepository> create({
-    required AppDatabase db,
-    required CloudSync cloud,
+    required LocalStore db,
+    required RemoteStore cloud,
     required SharedPreferences prefs,
   }) async {
     await db.importLegacyMap(
@@ -51,14 +51,14 @@ class SqliteStudiesRepository implements StudiesRepository {
     return SqliteStudiesRepository._(db, cloud, timetable, homeworks);
   }
 
-  static const String _timetableTable = AppDatabase.timetable;
-  static const String _homeworkTable = AppDatabase.homeworks;
+  static const String _timetableTable = Tables.timetable;
+  static const String _homeworkTable = Tables.homeworks;
   static const String _timetableId = 'main';
   static const String _legacyTimetableKey = 'timetable_v1';
   static const String _legacyHomeworksKey = 'homeworks_v1';
 
-  final AppDatabase _db;
-  final CloudSync _cloud;
+  final LocalStore _db;
+  final RemoteStore _cloud;
   final StreamController<Timetable> _timetableChanges =
       StreamController<Timetable>.broadcast();
   final StreamController<List<Homework>> _homeworkChanges =
@@ -125,6 +125,7 @@ class SqliteStudiesRepository implements StudiesRepository {
 
   /// Called after sign-in. Cloud-only items are added here, local-only items
   /// are sent to the cloud. An empty local timetable takes the cloud one.
+  @override
   Future<void> pullFromCloud() async {
     // Timetable
     final remoteTimetables = await _cloud.pullAll(_timetableTable);

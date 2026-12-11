@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/business_logic/flip_match_cubit.dart';
 import 'package:mobile_app_project/BrainyBee/game/flipmatch/data/flip_match_repository.dart';
-import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/game_config.dart';
-import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/pages/game_screen.dart';
-import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/pages/menu_screen.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/flipmatch_config.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/pages/flipmatch_screen.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/pages/flipmatch_menu_screen.dart';
 
 class FlipMatchPage extends StatelessWidget {
   const FlipMatchPage({super.key});

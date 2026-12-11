@@ -2,19 +2,19 @@ import 'dart:async';
 
 import 'package:mobile_app_project/BrainyBee/routines/timer/data/timer_repository.dart';
 import 'package:mobile_app_project/BrainyBee/routines/timer/model/focus_session_model.dart';
-import 'package:mobile_app_project/core/cloud/cloud_sync.dart';
-import 'package:mobile_app_project/core/databases/app_database.dart';
+import 'package:mobile_app_project/core/cloud/remote_store.dart';
+import 'package:mobile_app_project/core/database/local_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Finished focus sessions stored in SQLite, with a copy sent to Firestore.
-class SqliteTimerRepository implements TimerRepository {
+class SqliteTimerRepository implements TimerRepository, CloudSyncable {
   SqliteTimerRepository._(this._db, this._cloud, this._sessions);
 
   /// Call once at startup. Also moves the history saved by the old
   /// shared_preferences version into the database (only the first time).
   static Future<SqliteTimerRepository> create({
-    required AppDatabase db,
-    required CloudSync cloud,
+    required LocalStore db,
+    required RemoteStore cloud,
     required SharedPreferences prefs,
   }) async {
     await db.importLegacyList(_table, prefs.getString(_legacyKey));
@@ -30,11 +30,11 @@ class SqliteTimerRepository implements TimerRepository {
     return SqliteTimerRepository._(db, cloud, sessions);
   }
 
-  static const String _table = AppDatabase.sessions;
+  static const String _table = Tables.sessions;
   static const String _legacyKey = 'focus_sessions_v1';
 
-  final AppDatabase _db;
-  final CloudSync _cloud;
+  final LocalStore _db;
+  final RemoteStore _cloud;
   final StreamController<List<FocusSession>> _changes =
       StreamController<List<FocusSession>>.broadcast();
   List<FocusSession> _sessions;
@@ -59,6 +59,7 @@ class SqliteTimerRepository implements TimerRepository {
 
   /// Called after sign-in: cloud-only sessions are added here, local-only
   /// sessions are sent to the cloud.
+  @override
   Future<void> pullFromCloud() async {
     final remote = await _cloud.pullAll(_table);
     final localIds = _sessions.map((session) => session.id).toSet();

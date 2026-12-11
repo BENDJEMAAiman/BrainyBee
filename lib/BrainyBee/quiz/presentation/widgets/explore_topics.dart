@@ -1,9 +1,77 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:mobile_app_project/core/routing/routes.dart';
+
+class _TopicData {
+  final String title;
+  final String subject;
+  final IconData icon;
+  final Color iconColor;
+
+  const _TopicData({
+    required this.title,
+    required this.subject,
+    required this.icon,
+    required this.iconColor,
+  });
+}
 
 class ExploreTopics extends StatelessWidget {
   const ExploreTopics({super.key});
+
+  static const List<_TopicData> _topics = [
+    _TopicData(
+      title: 'Math',
+      subject: 'maths',
+      icon: Icons.calculate,
+      iconColor: Color(0xFF13B5F4),
+    ),
+    _TopicData(
+      title: 'Science',
+      subject: 'science',
+      icon: Icons.science,
+      iconColor: Color(0xFFDA83F8),
+    ),
+    _TopicData(
+      title: 'Sport',
+      subject: 'physical-education',
+      icon: Icons.fitness_center,
+      iconColor: Color(0xFF00C9B0),
+    ),
+    _TopicData(
+      title: 'English',
+      subject: 'english',
+      icon: Icons.menu_book,
+      iconColor: Color(0xFF1689F8),
+    ),
+    _TopicData(
+      title: 'Computing',
+      subject: 'computing',
+      icon: Icons.computer,
+      iconColor: Color(0xFF8B80F9),
+    ),
+    _TopicData(
+      title: 'History',
+      subject: 'history',
+      icon: Icons.history_edu,
+      iconColor: Color(0xFFE6A23C),
+    ),
+    _TopicData(
+      title: 'Design & Technology',
+      subject: 'design-technology',
+      icon: Icons.design_services,
+      iconColor: Color(0xFFEC779A),
+    ),
+    _TopicData(
+      title: 'Cooking & Nutrition',
+      subject: 'cooking-nutrition',
+      icon: Icons.restaurant_menu,
+      iconColor: Color(0xFF65B96E),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -20,176 +88,113 @@ class ExploreTopics extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Explore Topics',
-                style: TextStyle(
-                  fontFamily: 'Nunito',
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF4A4A4A),
-                ),
-              ),
-
-              GestureDetector(
-                onTap: () {
-                  // TODO: Navigate to all topics
-                },
-                child: Text(
-                  'VIEW ALL ›',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 9.sp,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1CB0F6),
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            'Explore Topics',
+            style: TextStyle(
+              fontFamily: 'Nunito',
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF4A4A4A),
+            ),
           ),
 
           SizedBox(height: 14.h),
 
-          Row(
-            children: [
-              Expanded(
-                child: _TopicItem(
-                  title: 'Math',
-                  subtitle: '8 Quizzes',
-                  icon: Icons.calculate,
-                  iconColor: const Color(0xFF13B5F4),
-                  progress: 0.45,
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _topics.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 10.w,
+              mainAxisSpacing: 10.h,
+              childAspectRatio: 1.35,
+            ),
+            itemBuilder: (context, index) {
+              final topic = _topics[index];
+
+              return _TopicItem(
+                title: topic.title,
+                icon: topic.icon,
+                iconColor: topic.iconColor,
+                onTap: () => _openCategory(
+                  context,
+                  topic.subject,
                 ),
-              ),
-
-              SizedBox(width: 10.w),
-
-              Expanded(
-                child: _TopicItem(
-                  title: 'Music',
-                  subtitle: '12 Quizzes',
-                  icon: Icons.headphones,
-                  iconColor: const Color(0xFFDA83F8),
-                  progress: 1,
-                ),
-              ),
-            ],
-          ),
-
-          SizedBox(height: 10.h),
-
-          Row(
-            children: [
-              Expanded(
-                child: _TopicItem(
-                  title: 'Sport',
-                  subtitle: '12 Quizzes',
-                  icon: Icons.fitness_center,
-                  iconColor: const Color(0xFF00C9B0),
-                  progress: 1,
-                ),
-              ),
-
-              SizedBox(width: 10.w),
-
-              Expanded(
-                child: _TopicItem(
-                  title: 'Geographic',
-                  subtitle: '12 Quizzes',
-                  icon: Icons.public,
-                  iconColor: const Color(0xFF1689F8),
-                  progress: 0.65,
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ],
       ),
+    );
+  }
+
+  void _openCategory(BuildContext context, String subject) {
+    context.push(
+      Routes.categoryQuiz,
+      extra: subject,
     );
   }
 }
 
 class _TopicItem extends StatelessWidget {
   final String title;
-  final String subtitle;
   final IconData icon;
   final Color iconColor;
-  final double progress;
+  final VoidCallback onTap;
 
   const _TopicItem({
     required this.title,
-    required this.subtitle,
     required this.icon,
     required this.iconColor,
-    required this.progress,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(10.w),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF7F8FF),
-        borderRadius: BorderRadius.circular(14.r),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 34.w,
-            height: 34.w,
-            decoration: BoxDecoration(
-              color: iconColor,
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 21.sp,
-            ),
-          ),
-
-          SizedBox(height: 8.h),
-
-          Text(
-            title,
-            style: TextStyle(
-              fontFamily: 'Nunito',
-              fontSize: 11.sp,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF555555),
-            ),
-          ),
-
-          SizedBox(height: 2.h),
-
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 8.sp,
-              color: const Color(0xFF999999),
-            ),
-          ),
-
-          SizedBox(height: 8.h),
-
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10.r),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 4.h,
-              backgroundColor: const Color(0xFFDDE7FF),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFFFFC400),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14.r),
+      child: Container(
+        padding: EdgeInsets.all(10.w),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF7F8FF),
+          borderRadius: BorderRadius.circular(14.r),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 34.w,
+              height: 34.w,
+              decoration: BoxDecoration(
+                color: iconColor,
+                borderRadius: BorderRadius.circular(8.r),
+              ),
+              child: Icon(
+                icon,
+                color: Colors.white,
+                size: 21.sp,
               ),
             ),
-          ),
-        ],
+
+            SizedBox(height: 8.h),
+
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Nunito',
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF555555),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
-

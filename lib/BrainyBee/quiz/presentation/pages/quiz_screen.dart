@@ -6,7 +6,6 @@ import 'package:mobile_app_project/BrainyBee/quiz/presentation/widgets/quiz_head
 import 'package:mobile_app_project/BrainyBee/quiz/presentation/widgets/quiz_daily_progress.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/presentation/widgets/daily_word_flashcard.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/presentation/widgets/explore_topics.dart';
-import 'package:mobile_app_project/BrainyBee/quiz/presentation/widgets/earned_stickers.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key});
@@ -49,12 +48,10 @@ class _QuizScreenState extends State<QuizScreen> {
                 // Explore topics
                 const ExploreTopics(),
 
-                SizedBox(height: 12.h),
+                
 
                 // Earned stickers
-                const EarnedStickers(),
-
-                SizedBox(height: 20.h),
+                
               ],
             ),
           ),

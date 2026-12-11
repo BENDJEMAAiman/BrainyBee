@@ -27,4 +27,7 @@ class AppColors {
   static const Color transparent = Colors.transparent;
 
   static const Color brainyRed = Color(0xFFFF4B4B);
+  static const Color flipMatchLabel = Color(0xFF58CC02);
+  static const Color sudokuLabel = Color(0xFF4ABDFF);
+
 }

@@ -1,7 +1,9 @@
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/game_config.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/flipmatch_config.dart';
+import 'package:mobile_app_project/core/constants/app_assets.dart';
 import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 class DifficultyCard extends StatelessWidget {
@@ -27,14 +29,14 @@ class DifficultyCard extends StatelessWidget {
     }
   }
 
-  IconData get difficultyIcon {
+  Widget get difficultyIcon {
     switch (difficulty) {
       case Difficulty.easy:
-        return Icons.sentiment_satisfied_alt_rounded;
+        return SvgPicture.asset(AppAssets.easyLevel);
       case Difficulty.medium:
-        return Icons.sentiment_neutral_rounded;
+        return SvgPicture.asset(AppAssets.mediumLevel);
       case Difficulty.hard:
-        return Icons.local_fire_department_rounded;
+        return SvgPicture.asset(AppAssets.hardLevel);
     }
   }
 
@@ -67,10 +69,10 @@ class DifficultyCard extends StatelessWidget {
                 color: difficultyColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12.r),
               ),
-              child: Icon(
-                difficultyIcon,
-                color: difficultyColor,
-                size: 28.sp,
+              child: SizedBox(
+                height: 28.sp,
+                width: 28.sp,
+                child: difficultyIcon,
               ),
             ),
             SizedBox(width: 14.w),

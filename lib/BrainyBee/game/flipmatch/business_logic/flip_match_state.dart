@@ -1,5 +1,5 @@
 
-import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/game_card_model.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/model/flipmatch_card_model.dart';
 
 enum FlipMatchStatus {
   initial,

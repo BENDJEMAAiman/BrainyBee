@@ -33,5 +33,17 @@ class AppAssets {
   static const tresor = 'assets/tresor.svg';
   static const notePencil = 'assets/NotePencil.svg';
 
+  static const quizResult = 'assets/quiz_result.svg';
+  static const myAppLogo = 'assets/brainyBeeLogo.png';
+
+  static const flipmatchIcon = 'assets/flipmatchEmoji.svg';
+  static const sudokuIcon = 'assets/sudokuEmoji.svg';
+
+  static const easyLevel = 'assets/easyLevel.svg';
+  static const mediumLevel = 'assets/mediumLevel.svg';
+  static const hardLevel = 'assets/hardLevel.svg';
+
+
+  
  
 }

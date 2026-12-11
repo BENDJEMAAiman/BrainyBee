@@ -1,0 +1,199 @@
+import 'package:flutter_svg/svg.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/game_header.dart';
+import 'package:mobile_app_project/core/constants/app_assets.dart';
+import 'package:mobile_app_project/core/routing/routes.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
+
+class GamesHubScreen extends StatelessWidget {
+  const GamesHubScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const GameHeader(),
+
+              SizedBox(height: 30.h),
+
+              Text(
+                'My Games',
+                style: TextStyle(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF3C3C3C),
+                ),
+              ),
+
+              SizedBox(height: 8.h),
+
+              Text(
+                "Ready for today's adventure",
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  color: const Color(0xFF3C3C3C),
+                ),
+              ),
+
+              SizedBox(height: 25.h),
+
+              _GameOptionCard(
+                title: 'FlipMatch',
+                category: 'Memory',
+                icon: SvgPicture.asset(AppAssets.flipmatchIcon),
+                categoryColor: AppColors.flipMatchLabel,
+                onTap: () => context.push(Routes.flipMatch),
+              ),
+
+              SizedBox(height: 14.h),
+
+              _GameOptionCard(
+                title: 'Sudoku',
+                category: 'Logic',
+                icon: SvgPicture.asset(AppAssets.sudokuIcon),
+                categoryColor: AppColors.sudokuLabel,
+                onTap: () => context.push(Routes.sudoku),
+              ),
+
+              SizedBox(height: 16.h),
+
+              _DailyBrainGoal(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GameOptionCard extends StatelessWidget {
+  final String title;
+  final String category;
+  final Widget icon;
+  final Color categoryColor;
+  final VoidCallback onTap;
+
+  const _GameOptionCard({
+    required this.title,
+    required this.category,
+    required this.icon,
+    required this.categoryColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(22.r),
+      child: Container(
+        height: 100.h,
+        padding: EdgeInsets.symmetric(horizontal: 24.w),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4F6FB),
+          borderRadius: BorderRadius.circular(22.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 5,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            SizedBox(width: 42.sp, height: 42.sp, child: icon),
+
+            SizedBox(width: 20.w),
+
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF245B35),
+                ),
+              ),
+            ),
+
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 6.h),
+              decoration: BoxDecoration(
+                color: categoryColor,
+                borderRadius: BorderRadius.circular(20.r),
+              ),
+              child: Text(
+                category,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF174020),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DailyBrainGoal extends StatelessWidget {
+  const _DailyBrainGoal();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 70.h,
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      decoration: BoxDecoration(
+        color: AppColors.flipMatchLabel,
+        borderRadius: BorderRadius.circular(18.r),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.emoji_events, size: 38.sp, color: const Color(0xFFFFA91F)),
+
+          SizedBox(width: 12.w),
+
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'DAILY BRAIN GOAL',
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.headingMedium,
+                  ),
+                ),
+
+                SizedBox(height: 4.h),
+
+                Text(
+                  'Play FlipMatch & Sudoku • +50 pts',
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    color: AppColors.headingMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

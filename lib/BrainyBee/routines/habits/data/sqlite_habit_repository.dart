@@ -2,22 +2,22 @@ import 'dart:async';
 
 import 'package:mobile_app_project/BrainyBee/routines/habits/data/habit_repository.dart';
 import 'package:mobile_app_project/BrainyBee/routines/habits/model/habit_model.dart';
-import 'package:mobile_app_project/core/cloud/cloud_sync.dart';
-import 'package:mobile_app_project/core/databases/app_database.dart';
+import 'package:mobile_app_project/core/cloud/remote_store.dart';
+import 'package:mobile_app_project/core/database/local_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Habits stored in SQLite, with a copy sent to Firestore.
 ///
 /// Same idea as the old local repository: the list is also kept in memory and
 /// listeners are told FIRST, then the database is written.
-class SqliteHabitRepository implements HabitRepository {
+class SqliteHabitRepository implements HabitRepository, CloudSyncable {
   SqliteHabitRepository._(this._db, this._cloud, this._habits);
 
   /// Call once at startup. Also moves habits saved by the old
   /// shared_preferences version into the database (only the first time).
   static Future<SqliteHabitRepository> create({
-    required AppDatabase db,
-    required CloudSync cloud,
+    required LocalStore db,
+    required RemoteStore cloud,
     required SharedPreferences prefs,
   }) async {
     await db.importLegacyList(_table, prefs.getString(_legacyKey));
@@ -33,11 +33,11 @@ class SqliteHabitRepository implements HabitRepository {
     return SqliteHabitRepository._(db, cloud, habits);
   }
 
-  static const String _table = AppDatabase.habits;
+  static const String _table = Tables.habits;
   static const String _legacyKey = 'habits_v1';
 
-  final AppDatabase _db;
-  final CloudSync _cloud;
+  final LocalStore _db;
+  final RemoteStore _cloud;
   final StreamController<List<Habit>> _changes =
       StreamController<List<Habit>>.broadcast();
   List<Habit> _habits;
@@ -78,6 +78,7 @@ class SqliteHabitRepository implements HabitRepository {
 
   /// Called after sign-in: habits that exist only in the cloud are added
   /// here, habits that exist only here are sent to the cloud.
+  @override
   Future<void> pullFromCloud() async {
     final remote = await _cloud.pullAll(_table);
     final localIds = _habits.map((habit) => habit.id).toSet();

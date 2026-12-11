@@ -1,15 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mobile_app_project/core/cloud/remote_store.dart';
 
-/// The partial backend: a thin copy of the local data in Cloud Firestore.
+/// The Firebase version of [RemoteStore].
 ///
 /// Layout in Firestore:  users/{uid}/{collection}/{id}
-///
-/// SQLite stays the source of truth, so the app works offline. If nobody is
-/// signed in, or the network fails, every method quietly does nothing.
-class CloudSync {
-  CloudSync(this._firestore, this._auth);
+class FirestoreRemoteStore implements RemoteStore {
+  FirestoreRemoteStore(this._firestore, this._auth);
 
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
@@ -20,6 +18,7 @@ class CloudSync {
     return _firestore.collection('users').doc(uid).collection(name);
   }
 
+  @override
   Future<void> push(
     String collection,
     String id,
@@ -32,6 +31,7 @@ class CloudSync {
     }
   }
 
+  @override
   Future<void> remove(String collection, String id) async {
     try {
       await _collection(collection)?.doc(id).delete();
@@ -40,7 +40,7 @@ class CloudSync {
     }
   }
 
-  /// Every document of the collection for the signed-in user.
+  @override
   Future<List<Map<String, dynamic>>> pullAll(String collection) async {
     try {
       final snapshot = await _collection(collection)?.get();
