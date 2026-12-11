@@ -1,22 +1,18 @@
 import 'dart:async';
 
 //auth
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-
 import 'package:mobile_app_project/BrainyBee/quiz/data/oak_quiz_repository.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/data/oak_quiz_web_service.dart';
-import 'package:mobile_app_project/BrainyBee/routines/habits/data/sqlite_habit_repository.dart';
+import 'package:mobile_app_project/BrainyBee/routines/habits/data/habit_repository.dart';
 import 'package:mobile_app_project/BrainyBee/routines/hub/data/quote_repository.dart';
-import 'package:mobile_app_project/BrainyBee/routines/hub/data/quote_web_service.dart';
-import 'package:mobile_app_project/BrainyBee/routines/studies/data/sqlite_studies_repository.dart';
-import 'package:mobile_app_project/BrainyBee/routines/timer/data/sqlite_timer_repository.dart';
+import 'package:mobile_app_project/BrainyBee/routines/studies/data/studies_repository.dart';
+import 'package:mobile_app_project/BrainyBee/routines/timer/data/timer_repository.dart';
 import 'package:mobile_app_project/auth/data/auth_repository.dart';
 import 'package:mobile_app_project/auth/data/auth_web_service.dart';
-import 'package:mobile_app_project/core/cloud/firestore_remote_store.dart';
 import 'package:mobile_app_project/core/cloud/remote_store.dart';
-import 'package:mobile_app_project/core/database/app_database.dart';
+import 'package:mobile_app_project/core/dependecy_injection/service_locator.dart';
 import 'package:mobile_app_project/core/network/dio_client.dart';
 import 'package:mobile_app_project/onboarding/data/onboarding_repository.dart';
 
@@ -38,19 +34,13 @@ late SplashRepository splashRepository;
 //onboarding
 late OnboardingRepository onboardingRepository;
 
-// Database + cloud copy (Firestore)
-late AppDatabase appDatabase;
-late RemoteStore cloudSync;
-
-// Routines repositories (SQLite + Firestore).
-// They still implement HabitRepository / StudiesRepository / TimerRepository,
-// so the Cubits and pages are unchanged.
-late SqliteHabitRepository habitRepository;
-late SqliteStudiesRepository studiesRepository;
-late SqliteTimerRepository timerRepository;
-
-// External service (ZenQuotes API) for the hub's quote of the day
-late QuoteRepository quoteRepository;
+// Routines repositories. They now come from the service locator (GetIt), so
+// the rest of the app can keep using these names, but the real object (SQLite
+// + Firebase today) is chosen in service_locator.dart.
+HabitRepository get habitRepository => getIt<HabitRepository>();
+StudiesRepository get studiesRepository => getIt<StudiesRepository>();
+TimerRepository get timerRepository => getIt<TimerRepository>();
+QuoteRepository get quoteRepository => getIt<QuoteRepository>();
 
 // Oak Quiz
 const String oakApiKey = String.fromEnvironment('OAK_API_KEY');
@@ -65,28 +55,8 @@ Future<void> initializeDependencies() async {
   splashRepository = SplashRepository(sharedPreferences);
   onboardingRepository = OnboardingRepository(sharedPreferences);
 
-  // Routines: SQLite database with a Firestore copy.
-  appDatabase = await AppDatabase.open();
-  cloudSync = FirestoreRemoteStore(FirebaseFirestore.instance, firebaseAuth);
-
-  habitRepository = await SqliteHabitRepository.create(
-    db: appDatabase,
-    cloud: cloudSync,
-    prefs: sharedPreferences,
-  );
-  studiesRepository = await SqliteStudiesRepository.create(
-    db: appDatabase,
-    cloud: cloudSync,
-    prefs: sharedPreferences,
-  );
-  timerRepository = await SqliteTimerRepository.create(
-    db: appDatabase,
-    cloud: cloudSync,
-    prefs: sharedPreferences,
-  );
-
-  // Quote of the day (external service)
-  quoteRepository = QuoteRepository(QuoteWebService(), sharedPreferences);
+  // Local database, cloud copy, routines repositories, quote service.
+  await setupDataLayer(sharedPreferences);
 
   // Oak Quiz
   oakDioClient = DioClient(
@@ -105,15 +75,6 @@ Future<void> initializeDependencies() async {
   // Whenever someone is signed in (at startup and after login), merge the
   // local data with their cloud copy.
   firebaseAuth.authStateChanges().listen((user) {
-    if (user != null) unawaited(syncFromCloud());
+    if (user != null) unawaited(getIt<SyncService>().syncAll());
   });
-}
-
-/// Merges local and cloud data for the signed-in user. Safe to call anytime.
-Future<void> syncFromCloud() async {
-  await Future.wait([
-    habitRepository.pullFromCloud(),
-    studiesRepository.pullFromCloud(),
-    timerRepository.pullFromCloud(),
-  ]);
 }
