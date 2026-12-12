@@ -45,6 +45,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hubYourStats => 'إحصائياتك';
 
   @override
+  String get hubStartFocus => 'ابدأ التركيز';
+
+  @override
   String get hubLast7Days => 'آخر 7 أيام';
 
   @override

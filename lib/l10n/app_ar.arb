@@ -14,6 +14,7 @@
   "hubYourStats": "إحصائياتك",
   "hubLast7Days": "آخر 7 أيام",
   "hubDueToday": "موعده اليوم",
+  "hubStartFocus": "ابدأ التركيز",
   "hubDueTomorrow": "موعده غدًا",
   "hubDueOnDay": "موعده {day}",
   "hubDaysLate": "{count, plural, =1{متأخر يوم واحد} =2{متأخر يومان} few{متأخر {count} أيام} many{متأخر {count} يومًا} other{متأخر {count} يوم}}",

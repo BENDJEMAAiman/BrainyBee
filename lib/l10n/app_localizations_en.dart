@@ -45,6 +45,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hubYourStats => 'Your stats';
 
   @override
+  String get hubStartFocus => 'Start focus';
+
+  @override
   String get hubLast7Days => 'Last 7 days';
 
   @override

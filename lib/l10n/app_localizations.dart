@@ -170,6 +170,12 @@ abstract class AppLocalizations {
   /// **'Your stats'**
   String get hubYourStats;
 
+  /// No description provided for @hubStartFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus'**
+  String get hubStartFocus;
+
   /// No description provided for @hubLast7Days.
   ///
   /// In en, this message translates to:
