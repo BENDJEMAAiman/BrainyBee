@@ -4,9 +4,8 @@ import 'package:mobile_app_project/BrainyBee/routines/hub/business_logic/quote_c
 import 'package:mobile_app_project/BrainyBee/routines/hub/presentation/widgets/hub_design.dart';
 import 'package:mobile_app_project/l10n/app_localizations.dart';
 
-/// The "Quote of the day" card on the hub. It reads [QuoteCubit], so a
-/// BlocProvider<QuoteCubit> must exist above it (HubPage provides it).
-/// Texts come from the .arb files (English / Arabic).
+/// The compact quote displayed inside the Hub hero card.
+/// It reads [QuoteCubit], so a BlocProvider<QuoteCubit> must exist above it.
 class DailyQuoteCard extends StatelessWidget {
   const DailyQuoteCard({super.key});
 
@@ -16,10 +15,10 @@ class DailyQuoteCard extends StatelessWidget {
       builder: (context, state) {
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           decoration: BoxDecoration(
-            color: HubDesign.blueSoft,
-            borderRadius: BorderRadius.circular(21),
+            color: HubDesign.yellowSoft,
+            borderRadius: BorderRadius.circular(13),
           ),
           child: _content(context, state),
         );
@@ -32,79 +31,104 @@ class DailyQuoteCard extends StatelessWidget {
 
     switch (state.status) {
       case QuoteStatus.loading:
-        return Row(
-          children: [
-            const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              l10n.quoteLoading,
-              style: const TextStyle(fontSize: 12, color: HubDesign.secondary),
-            ),
-          ],
+        return _QuoteMessage(
+          icon: Icons.format_quote_rounded,
+          message: l10n.quoteLoading,
+          isLoading: true,
         );
 
       case QuoteStatus.failure:
         return InkWell(
           onTap: () => context.read<QuoteCubit>().load(),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.cloud_off_rounded,
-                size: 18,
-                color: HubDesign.secondary,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  l10n.quoteError,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: HubDesign.secondary,
-                  ),
-                ),
-              ),
-            ],
+          borderRadius: BorderRadius.circular(8),
+          child: _QuoteMessage(
+            icon: Icons.cloud_off_rounded,
+            message: l10n.quoteError,
           ),
         );
 
       case QuoteStatus.ready:
         final quote = state.quote!;
-        return Column(
+        return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.quoteOfTheDay,
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: HubDesign.blue,
+            const Icon(
+              Icons.format_quote_rounded,
+              size: 18,
+              color: HubDesign.yellowDark,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    quote.text,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      height: 1.35,
+                      fontWeight: FontWeight.w700,
+                      color: HubDesign.text,
+                    ),
+                  ),
+                  if (quote.author.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      '- ${quote.author}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 9,
+                        color: HubDesign.secondary,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              quote.text,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: HubDesign.text,
-              ),
-            ),
-            if (quote.author.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                '- ${quote.author}',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: HubDesign.secondary,
-                ),
-              ),
-            ],
           ],
         );
     }
+  }
+}
+
+/// One-line layout shared by the loading and error states.
+class _QuoteMessage extends StatelessWidget {
+  const _QuoteMessage({
+    required this.icon,
+    required this.message,
+    this.isLoading = false,
+  });
+
+  final IconData icon;
+  final String message;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 17, color: HubDesign.yellowDark),
+        const SizedBox(width: 7),
+        if (isLoading) ...[
+          const SizedBox(
+            width: 13,
+            height: 13,
+            child: CircularProgressIndicator(strokeWidth: 1.7),
+          ),
+          const SizedBox(width: 7),
+        ],
+        Expanded(
+          child: Text(
+            message,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 10, color: HubDesign.secondary),
+          ),
+        ),
+      ],
+    );
   }
 }
