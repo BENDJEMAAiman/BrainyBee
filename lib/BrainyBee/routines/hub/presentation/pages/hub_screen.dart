@@ -12,6 +12,19 @@ import 'package:mobile_app_project/BrainyBee/routines/timer/model/focus_session_
 import 'package:mobile_app_project/core/constants/app_assets.dart';
 import 'package:mobile_app_project/l10n/app_localizations.dart';
 
+/// Focus time (in minutes) that fills the timer progress bar.
+const int _focusGoalMinutes = 180;
+
+/// Blue rounded button used by the hero card and the homework card.
+final ButtonStyle _pillButtonStyle = ElevatedButton.styleFrom(
+  backgroundColor: HubDesign.blue,
+  foregroundColor: HubDesign.text,
+  elevation: 0,
+  minimumSize: const Size(0, 36),
+  padding: const EdgeInsets.symmetric(horizontal: 13),
+  shape: const StadiumBorder(),
+);
+
 class HubScreen extends StatelessWidget {
   const HubScreen({
     super.key,
@@ -63,7 +76,8 @@ class HubScreen extends StatelessWidget {
     final weekStart = DateTime(today.year, today.month, today.day - 6);
 
     final recentSessions = sessions.where((session) {
-      return !session.date.isBefore(weekStart) && !session.date.isAfter(today);
+      final day = Homework.dateOnly(session.date);
+      return !day.isBefore(weekStart) && !day.isAfter(today);
     }).toList();
 
     final totalMinutes = recentSessions.fold<int>(
@@ -76,9 +90,6 @@ class HubScreen extends StatelessWidget {
     final averageMinutes =
         sessionCount == 0 ? 0 : (totalMinutes / sessionCount).round();
 
-    final perfectDays = habits?.perfectDays ?? 0;
-    final daysWithHabits = habits?.daysWithHabits ?? 0;
-
     return Scaffold(
       backgroundColor: HubDesign.page,
       body: SafeArea(
@@ -86,77 +97,71 @@ class HubScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(15, 12, 15, 28),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
               children: [
-                // Today
+                _HubHeroCard(
+                  date: todayText,
+                  title: l10n.hubToday,
+                  onStartFocus: onStartFocus,
+                ),
+                const SizedBox(height: 16),
+
+                // Quick access cards.
                 Row(
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.hubToday,
-                            style: const TextStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                              color: HubDesign.text,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            todayText,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: HubDesign.secondary,
-                            ),
-                          ),
-                        ],
+                      child: _QuickHubCard(
+                        icon: Icons.checklist_rounded,
+                        iconBackground: HubDesign.greenSoft,
+                        title: l10n.hubHabits,
+                        value: '${summary.habitsDone}/${summary.habitsTotal}',
+                        subtitle: l10n.hubHabitsToday(
+                          summary.habitsDone,
+                          summary.habitsTotal,
+                          habits?.bestStreak ?? 0,
+                        ),
+                        onTap: onOpenHabits,
                       ),
                     ),
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: _QuickHubCard(
+                        icon: Icons.timer_outlined,
+                        iconBackground: HubDesign.yellowSoft,
+                        title: l10n.hubTimer,
+                        value: _formatHubDuration(totalMinutes, l10n),
+                        subtitle: l10n.hubTimerSessions(
+                          sessionCount,
+                          averageMinutes,
+                        ),
+                        onTap: onStartFocus,
                       ),
-                      alignment: Alignment.center,
-                      child: SvgPicture.asset(
-                        'assets/ch15.svg',
-                        width: 30,
-                        height: 30,
-                        fit: BoxFit.contain,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: _QuickHubCard(
+                        icon: Icons.menu_book_rounded,
+                        iconBackground: HubDesign.blueSoft,
+                        title: l10n.hubStudies,
+                        value: '${homeworkStats?.todoCount ?? 0}',
+                        subtitle: l10n.hubToDo,
+                        onTap: onOpenStudies,
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 22),
 
-                // Closest homework
-                _ClosestHomeworkCard(
-                  homework: summary.closestHomework,
-                  dueLabel: summary.closestHomework == null
-                      ? null
-                      : _dueLabel(summary.closestHomework!, l10n, localeName),
-                  onOpen: onOpenStudies,
-                ),
-
-                const SizedBox(height: 12),
-                const DailyQuoteCard(),
-
-                const SizedBox(height: 16),
-
-                // Stats heading
+                // Statistics overview.
                 Row(
                   children: [
                     Expanded(
                       child: Text(
                         l10n.hubYourStats,
                         style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
                           color: HubDesign.text,
                         ),
                       ),
@@ -165,57 +170,64 @@ class HubScreen extends StatelessWidget {
                       l10n.hubLast7Days,
                       style: const TextStyle(
                         fontSize: 11,
+                        fontWeight: FontWeight.w600,
                         color: HubDesign.secondary,
                       ),
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 10),
-
-                // Habit and timer statistics
+                const SizedBox(height: 11),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: _HabitStatCard(
-                        weekPercent: habits?.weekPercent ?? 0,
-                        done: summary.habitsDone,
-                        total: summary.habitsTotal,
-                        bestStreak: habits?.bestStreak ?? 0,
-                        onTap: onOpenHabits,
+                      child: _HubDetailStatCard(
+                        icon: Icons.check_circle_rounded,
+                        iconBackground: HubDesign.greenSoft,
+                        title: l10n.hubHabits,
+                        value: '${habits?.weekPercent ?? 0}%',
+                        subtitle: l10n.hubWeeklyCompletion,
+                        progress: ((habits?.weekPercent ?? 0) / 100)
+                            .clamp(0.0, 1.0),
+                        progressColor: HubDesign.green,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _TimerStatCard(
-                        totalMinutes: totalMinutes,
-                        sessions: sessionCount,
-                        averageMinutes: averageMinutes,
-                        onTap: onStartFocus,
+                      child: _HubDetailStatCard(
+                        icon: Icons.timer_outlined,
+                        iconBackground: HubDesign.yellowSoft,
+                        title: l10n.hubTimer,
+                        value: _formatHubDuration(totalMinutes, l10n),
+                        subtitle: l10n.hubTimerSessions(
+                          sessionCount,
+                          averageMinutes,
+                        ),
+                        progress: (totalMinutes / _focusGoalMinutes).clamp(0.0, 1.0),
+                        progressColor: HubDesign.yellow,
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
 
-                // Studies summary
-                _StudiesSummaryCard(
-                  done: homeworkStats?.doneLast7Days ?? 0,
-                  todo: homeworkStats?.todoCount ?? 0,
-                  late: homeworkStats?.lateNow ?? 0,
-                  percent: homeworkStats?.onTimePercent,
-                  onTap: onOpenStudies,
+                // Next homework.
+                _ClosestHomeworkCard(
+                  homework: summary.closestHomework,
+                  dueLabel: summary.closestHomework == null
+                      ? null
+                      : _dueLabel(summary.closestHomework!, l10n, localeName),
+                  onOpen: onOpenStudies,
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
 
-                // Weekly habit streak
+                // Weekly ring and seven-day bar chart.
                 _WeeklyHabitCard(
                   days: habits?.days ?? const [],
-                  perfectDays: perfectDays,
-                  daysWithHabits: daysWithHabits,
+                  perfectDays: habits?.perfectDays ?? 0,
+                  daysWithHabits: habits?.daysWithHabits ?? 0,
                 ),
               ],
             ),
@@ -224,6 +236,283 @@ class HubScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Hub hero and compact overview cards
+// ---------------------------------------------------------------------------
+
+class _HubHeroCard extends StatelessWidget {
+  const _HubHeroCard({
+    required this.date,
+    required this.title,
+    required this.onStartFocus,
+  });
+
+  final String date;
+  final String title;
+  final VoidCallback onStartFocus;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: HubDesign.card,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: HubDesign.divider),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  date,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: HubDesign.secondary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 23,
+                    height: 1.2,
+                    fontWeight: FontWeight.w900,
+                    color: HubDesign.text,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const DailyQuoteCard(),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  onPressed: onStartFocus,
+                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                  label: Text(
+                    AppLocalizations.of(context).hubStartFocus,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  style: _pillButtonStyle,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            width: 94,
+            height: 112,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: HubDesign.page,
+              borderRadius: BorderRadius.circular(19),
+              border: Border.all(color: HubDesign.divider),
+            ),
+            alignment: Alignment.center,
+            child: SvgPicture.asset(
+              'assets/ch15.svg',
+              width: 78,
+              height: 94,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickHubCard extends StatelessWidget {
+  const _QuickHubCard({
+    required this.icon,
+    required this.iconBackground,
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconBackground;
+  final String title;
+  final String value;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: HubDesign.card,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: iconBackground,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 17, color: HubDesign.text),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: HubDesign.text,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                value,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.2,
+                  fontWeight: FontWeight.w900,
+                  color: HubDesign.text,
+                ),
+              ),
+              if (subtitle.isNotEmpty) ...[
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 9,
+                    color: HubDesign.secondary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HubDetailStatCard extends StatelessWidget {
+  const _HubDetailStatCard({
+    required this.icon,
+    required this.iconBackground,
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.progress,
+    required this.progressColor,
+  });
+
+  final IconData icon;
+  final Color iconBackground;
+  final String title;
+  final String value;
+  final String subtitle;
+  final double progress;
+  final Color progressColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: HubDesign.card,
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: HubDesign.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 27,
+                height: 27,
+                decoration: BoxDecoration(
+                  color: iconBackground,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 15, color: HubDesign.text),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: HubDesign.text,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              color: HubDesign.text,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            subtitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 10,
+              color: HubDesign.secondary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 7,
+              backgroundColor: iconBackground,
+              valueColor: AlwaysStoppedAnimation<Color>(progressColor),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatHubDuration(int minutes, AppLocalizations l10n) {
+  final hours = minutes ~/ 60;
+  final rest = minutes % 60;
+
+  if (hours == 0) return l10n.hubMinutesShort(rest);
+  if (rest == 0) return l10n.hubHoursShort(hours);
+  return l10n.hubHoursMinutesShort(hours, rest);
 }
 
 // ---------------------------------------------------------------------------
@@ -359,14 +648,7 @@ class _ClosestHomeworkCard extends StatelessWidget {
           const SizedBox(width: 8),
           ElevatedButton(
             onPressed: onOpen,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: HubDesign.blue,
-              foregroundColor: HubDesign.text,
-              elevation: 0,
-              minimumSize: const Size(0, 36),
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-              shape: const StadiumBorder(),
-            ),
+            style: _pillButtonStyle,
             child: Text(
               l10n.hubOpen,
               style: const TextStyle(
@@ -377,369 +659,6 @@ class _ClosestHomeworkCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Habit statistics
-// ---------------------------------------------------------------------------
-
-class _HabitStatCard extends StatelessWidget {
-  const _HabitStatCard({
-    required this.weekPercent,
-    required this.done,
-    required this.total,
-    required this.bestStreak,
-    required this.onTap,
-  });
-
-  final int weekPercent;
-  final int done;
-  final int total;
-  final int bestStreak;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final progress = (weekPercent / 100).clamp(0.0, 1.0);
-
-    return _StatCardShell(
-      onTap: onTap,
-      icon: Icons.checklist_rounded,
-      iconBackground: HubDesign.greenSoft,
-      label: l10n.hubHabits,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$weekPercent%',
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: HubDesign.text,
-            ),
-          ),
-          Text(
-            l10n.hubHabitsToday(done, total, bestStreak),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 10,
-              color: HubDesign.text,
-            ),
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 7,
-              backgroundColor: HubDesign.greenSoft,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                HubDesign.green,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Timer statistics
-// ---------------------------------------------------------------------------
-
-class _TimerStatCard extends StatelessWidget {
-  const _TimerStatCard({
-    required this.totalMinutes,
-    required this.sessions,
-    required this.averageMinutes,
-    required this.onTap,
-  });
-
-  final int totalMinutes;
-  final int sessions;
-  final int averageMinutes;
-  final VoidCallback onTap;
-
-  String _duration(int minutes, AppLocalizations l10n) {
-    final hours = minutes ~/ 60;
-    final rest = minutes % 60;
-
-    if (hours == 0) return l10n.hubMinutesShort(rest);
-    if (rest == 0) return l10n.hubHoursShort(hours);
-
-    return l10n.hubHoursMinutesShort(hours, rest);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return _StatCardShell(
-      onTap: onTap,
-      icon: Icons.timer_outlined,
-      iconBackground: HubDesign.yellowSoft,
-      label: l10n.hubTimer,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _duration(totalMinutes, l10n),
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: HubDesign.text,
-            ),
-          ),
-          Text(
-            l10n.hubTimerSessions(sessions, averageMinutes),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 10,
-              color: HubDesign.text,
-            ),
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: LinearProgressIndicator(
-              value: (totalMinutes / 180).clamp(0.0, 1.0),
-              minHeight: 7,
-              backgroundColor: HubDesign.yellowSoft,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                HubDesign.yellow,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatCardShell extends StatelessWidget {
-  const _StatCardShell({
-    required this.onTap,
-    required this.icon,
-    required this.iconBackground,
-    required this.label,
-    required this.child,
-  });
-
-  final VoidCallback onTap;
-  final IconData icon;
-  final Color iconBackground;
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: HubDesign.card,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: iconBackground,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      icon,
-                      size: 16,
-                      color: HubDesign.text,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: HubDesign.text,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 9),
-              child,
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Studies summary
-// ---------------------------------------------------------------------------
-
-class _StudiesSummaryCard extends StatelessWidget {
-  const _StudiesSummaryCard({
-    required this.done,
-    required this.todo,
-    required this.late,
-    required this.percent,
-    required this.onTap,
-  });
-
-  final int done;
-  final int todo;
-  final int late;
-  final int? percent;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Material(
-      color: HubDesign.card,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(13, 12, 13, 13),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: const BoxDecoration(
-                      color: HubDesign.blueSoft,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.menu_book_rounded,
-                      size: 16,
-                      color: HubDesign.text,
-                    ),
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Text(
-                      l10n.hubStudies,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: HubDesign.text,
-                      ),
-                    ),
-                  ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    size: 21,
-                    color: HubDesign.secondary,
-                  ),
-                ],
-              ),
-              if (percent != null) ...[
-                const SizedBox(height: 2),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 37),
-                    child: Text(
-                      l10n.hubOnTimeThisWeek(percent!),
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: HubDesign.secondary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  _StudyCount(
-                    value: done,
-                    label: l10n.hubDone,
-                    color: HubDesign.greenSoft,
-                  ),
-                  const SizedBox(width: 18),
-                  _StudyCount(
-                    value: todo,
-                    label: l10n.hubToDo,
-                    color: HubDesign.blueSoft,
-                  ),
-                  const SizedBox(width: 18),
-                  _StudyCount(
-                    value: late,
-                    label: l10n.hubLate,
-                    color: HubDesign.redSoft,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StudyCount extends StatelessWidget {
-  const _StudyCount({
-    required this.value,
-    required this.label,
-    required this.color,
-  });
-
-  final int value;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 38,
-          height: 38,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
-          child: Text(
-            '$value',
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: HubDesign.text,
-            ),
-          ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 10,
-            color: HubDesign.text,
-          ),
-        ),
-      ],
     );
   }
 }
