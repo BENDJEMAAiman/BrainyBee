@@ -21,7 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryButtonText,
+      backgroundColor: AppColors.authBackground,
 
       body: SafeArea(
         child: SingleChildScrollView(
@@ -47,11 +47,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 SizedBox(height: 18.h),
 
                 // Space words flashcard
-                SpaceWordsFlashcard(
-                  onPressed: () {
+                //SpaceWordsFlashcard(
+                  //onPressed: () {
                     // Flashcard navigation will be added later.
-                  },
-                ),
+                 // },
+                //),
 
                 SizedBox(height: 18.h),
 

@@ -39,17 +39,7 @@ class DailyAdventurePath extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(width: 8.w),
-
-              Text(
-                'STEP 2 OF 4',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryButtonBackground,
-                ),
-              ),
+              
             ],
           ),
 

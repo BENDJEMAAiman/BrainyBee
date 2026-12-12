@@ -14,7 +14,7 @@ class GamesHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.authBackground,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
@@ -22,27 +22,6 @@ class GamesHubScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const GameHeader(),
-
-              SizedBox(height: 30.h),
-
-              Text(
-                'My Games',
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF3C3C3C),
-                ),
-              ),
-
-              SizedBox(height: 8.h),
-
-              Text(
-                "Ready for today's adventure",
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: const Color(0xFF3C3C3C),
-                ),
-              ),
 
               SizedBox(height: 25.h),
 

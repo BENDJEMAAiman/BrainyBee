@@ -2,6 +2,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile_app_project/BrainyBee/game/flipmatch/presentation/widgets/game_header.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/business_logic/quiz_session_cubit.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/business_logic/quiz_session_state.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/model/oak_question_model.dart';
@@ -16,6 +17,8 @@ import 'package:mobile_app_project/BrainyBee/quiz/model/oak_answer_model.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/model/oak_image_model.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/business_logic/quiz_session_answer.dart';
 import 'package:mobile_app_project/core/routing/routes.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 class QuizSessionScreen extends StatelessWidget {
   const QuizSessionScreen({super.key});
@@ -23,19 +26,31 @@ class QuizSessionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Quiz Session')),
-      body: BlocBuilder<QuizSessionCubit, QuizSessionState>(
-        builder: (context, state) {
-          if (state is QuizSessionInProgress) {
-            return _buildInProgress(context, state);
-          }
+      backgroundColor: AppColors.authBackground,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(23.w, 16.h, 23.w, 8.h),
+              child: const GameHeader(),
+            ),
+            Expanded(
+              child: BlocBuilder<QuizSessionCubit, QuizSessionState>(
+                builder: (context, state) {
+                  if (state is QuizSessionInProgress) {
+                    return _buildInProgress(context, state);
+                  }
 
-          if (state is QuizSessionCompleted) {
-            return _buildCompleted(context, state);
-          }
+                  if (state is QuizSessionCompleted) {
+                    return _buildCompleted(context, state);
+                  }
 
-          return const Center(child: CircularProgressIndicator());
-        },
+                  return const Center(child: CircularProgressIndicator());
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -43,27 +58,72 @@ class QuizSessionScreen extends StatelessWidget {
   Widget _buildInProgress(BuildContext context, QuizSessionInProgress state) {
     final question = state.currentQuestion;
 
+    final progress = (state.currentQuestionIndex + 1) / state.totalQuestions;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      physics: const BouncingScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             state.lesson.lessonTitle,
-            style: Theme.of(context).textTheme.titleLarge,
+            style: TextStyle(
+              fontSize: 20.sp,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF303030),
+            ),
           ),
-          const SizedBox(height: 16),
 
-          LinearProgressIndicator(
-            value: (state.currentQuestionIndex + 1) / state.totalQuestions,
-          ),
-          const SizedBox(height: 8),
+          SizedBox(height: 18.h),
 
-          Text(
-            'Question ${state.currentQuestionIndex + 1} '
-            'of ${state.totalQuestions}',
+          Container(
+            padding: EdgeInsets.all(15.w),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF8E6),
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: const Color(0xFFF4E8C9)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Your progress',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF66552E),
+                      ),
+                    ),
+                    Text(
+                      'Question ${state.currentQuestionIndex + 1}'
+                      ' of ${state.totalQuestions}',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF8A7650),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 12.h),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20.r),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 9.h,
+                    backgroundColor: Colors.white,
+                    valueColor: const AlwaysStoppedAnimation(Color(0xFFFFB800)),
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 24),
+
+          SizedBox(height: 22.h),
 
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
@@ -96,23 +156,51 @@ class QuizSessionScreen extends StatelessWidget {
       key: ValueKey(state.currentQuestionIndex),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (question.hasImage) ...[
-          _buildQuestionImage(question),
-          const SizedBox(height: 16),
-        ],
-
-        Text(
-          question.question,
-          style: Theme.of(context).textTheme.headlineSmall,
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(17.w),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(color: const Color(0xFFECE9E0)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (question.hasImage) ...[
+                _buildQuestionImage(question),
+                SizedBox(height: 18.h),
+              ],
+              Text(
+                question.question,
+                style: TextStyle(
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w700,
+                  height: 1.4,
+                  color: const Color(0xFF303030),
+                ),
+              ),
+              SizedBox(height: 12.h),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF4F5),
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Text(
+                  question.questionType.replaceAll('-', ' '),
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF518D96),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 20),
 
-        Text(
-          'Question type: ${question.questionType}',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-
-        const SizedBox(height: 20),
+        SizedBox(height: 18.h),
 
         if (question.isMultipleChoice)
           MultipleChoiceQuestionWidget(

@@ -8,8 +8,6 @@ import 'package:mobile_app_project/core/theme/app_colors.dart';
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
 
- 
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -57,17 +55,6 @@ class HomeHeader extends StatelessWidget {
               height: 28.h,
               fit: BoxFit.contain,
             ),
-
-            SizedBox(width: 24.w),
-
-            SvgPicture.asset(
-              AppAssets.heartIcon,
-              width: 28.w,
-              height: 28.h,
-              fit: BoxFit.contain,
-            ),
-
-            
           ],
         ),
 

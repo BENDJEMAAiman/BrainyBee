@@ -6,6 +6,7 @@ import 'package:mobile_app_project/BrainyBee/quiz/presentation/widgets/quiz_head
 import 'package:mobile_app_project/BrainyBee/quiz/presentation/widgets/quiz_daily_progress.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/presentation/widgets/daily_word_flashcard.dart';
 import 'package:mobile_app_project/BrainyBee/quiz/presentation/widgets/explore_topics.dart';
+import 'package:mobile_app_project/core/theme/app_colors.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key});
@@ -18,7 +19,7 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.authBackground,
 
       body: SafeArea(
         child: SingleChildScrollView(
@@ -35,13 +36,15 @@ class _QuizScreenState extends State<QuizScreen> {
 
                 SizedBox(height: 16.h),
 
+                //i will add it back when i fix progress award system 
                 // Today's progress
-                const QuizDailyProgress(),
+                //const QuizDailyProgress(),
 
                 SizedBox(height: 12.h),
-
+                
+                //i'll comment it just for sprint1 presentation
                 // Daily word flashcard
-                const DailyWordFlashcard(),
+                //const DailyWordFlashcard(),
 
                 SizedBox(height: 12.h),
 
