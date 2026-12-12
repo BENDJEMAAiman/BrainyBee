@@ -11,6 +11,7 @@ import 'package:mobile_app_project/BrainyBee/routines/studies/presentation/widge
 import 'package:mobile_app_project/BrainyBee/routines/timer/model/focus_session_model.dart';
 import 'package:mobile_app_project/core/constants/app_assets.dart';
 import 'package:mobile_app_project/l10n/app_localizations.dart';
+import 'package:mobile_app_project/BrainyBee/routines/hub/presentation/widgets/hub_header.dart';
 
 /// Focus time (in minutes) that fills the timer progress bar.
 const int _focusGoalMinutes = 180;
@@ -87,8 +88,9 @@ class HubScreen extends StatelessWidget {
 
     final sessionCount = recentSessions.length;
 
-    final averageMinutes =
-        sessionCount == 0 ? 0 : (totalMinutes / sessionCount).round();
+    final averageMinutes = sessionCount == 0
+        ? 0
+        : (totalMinutes / sessionCount).round();
 
     return Scaffold(
       backgroundColor: HubDesign.page,
@@ -99,6 +101,9 @@ class HubScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
               children: [
+                const HubHeader(),
+                const SizedBox(height: 16),
+
                 _HubHeroCard(
                   date: todayText,
                   title: l10n.hubToday,
@@ -187,8 +192,10 @@ class HubScreen extends StatelessWidget {
                         title: l10n.hubHabits,
                         value: '${habits?.weekPercent ?? 0}%',
                         subtitle: l10n.hubWeeklyCompletion,
-                        progress: ((habits?.weekPercent ?? 0) / 100)
-                            .clamp(0.0, 1.0),
+                        progress: ((habits?.weekPercent ?? 0) / 100).clamp(
+                          0.0,
+                          1.0,
+                        ),
                         progressColor: HubDesign.green,
                       ),
                     ),
@@ -203,7 +210,10 @@ class HubScreen extends StatelessWidget {
                           sessionCount,
                           averageMinutes,
                         ),
-                        progress: (totalMinutes / _focusGoalMinutes).clamp(0.0, 1.0),
+                        progress: (totalMinutes / _focusGoalMinutes).clamp(
+                          0.0,
+                          1.0,
+                        ),
                         progressColor: HubDesign.yellow,
                       ),
                     ),
@@ -307,23 +317,6 @@ class _HubHeroCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Container(
-            width: 94,
-            height: 112,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: HubDesign.page,
-              borderRadius: BorderRadius.circular(19),
-              border: Border.all(color: HubDesign.divider),
-            ),
-            alignment: Alignment.center,
-            child: SvgPicture.asset(
-              'assets/ch15.svg',
-              width: 78,
-              height: 94,
-              fit: BoxFit.contain,
-            ),
-          ),
         ],
       ),
     );
@@ -485,10 +478,7 @@ class _HubDetailStatCard extends StatelessWidget {
             subtitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 10,
-              color: HubDesign.secondary,
-            ),
+            style: const TextStyle(fontSize: 10, color: HubDesign.secondary),
           ),
           const SizedBox(height: 10),
           ClipRRect(
@@ -614,7 +604,10 @@ class _ClosestHomeworkCard extends StatelessWidget {
                       if (homework!.subject.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
-                          SubjectNames.display(homework!.subject, l10n.localeName),
+                          SubjectNames.display(
+                            homework!.subject,
+                            l10n.localeName,
+                          ),
                           style: const TextStyle(
                             fontSize: 11,
                             color: HubDesign.text,
@@ -651,10 +644,7 @@ class _ClosestHomeworkCard extends StatelessWidget {
             style: _pillButtonStyle,
             child: Text(
               l10n.hubOpen,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-              ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
             ),
           ),
         ],
@@ -693,18 +683,13 @@ class _WeeklyHabitCard extends StatelessWidget {
       l10n.dayLetterSat,
     ];
 
-    final totalDone = days.fold<int>(
-      0,
-      (sum, day) => sum + day.done,
-    );
+    final totalDone = days.fold<int>(0, (sum, day) => sum + day.done);
 
-    final totalHabits = days.fold<int>(
-      0,
-      (sum, day) => sum + day.total,
-    );
+    final totalHabits = days.fold<int>(0, (sum, day) => sum + day.total);
 
-    final weeklyProgress =
-        totalHabits == 0 ? 0.0 : (totalDone / totalHabits).clamp(0.0, 1.0);
+    final weeklyProgress = totalHabits == 0
+        ? 0.0
+        : (totalDone / totalHabits).clamp(0.0, 1.0);
 
     final hasSevenDays = days.length == 7;
 
@@ -813,10 +798,7 @@ class _WeeklyHabitCard extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _WeeklyProgressRing extends StatelessWidget {
-  const _WeeklyProgressRing({
-    required this.progress,
-    required this.percentage,
-  });
+  const _WeeklyProgressRing({required this.progress, required this.percentage});
 
   final double progress;
   final int percentage;
@@ -901,18 +883,15 @@ class _HabitDayBar extends StatelessWidget {
               color: fraction == 0
                   ? HubDesign.muted
                   : isToday
-                      ? HubDesign.yellow
-                      : HubDesign.green,
+                  ? HubDesign.yellow
+                  : HubDesign.green,
               borderRadius: BorderRadius.circular(8),
             ),
           ),
           const SizedBox(height: 5),
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 10,
-              color: HubDesign.text,
-            ),
+            style: const TextStyle(fontSize: 10, color: HubDesign.text),
           ),
         ],
       ),
