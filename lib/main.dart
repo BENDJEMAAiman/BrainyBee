@@ -12,6 +12,7 @@ import 'package:mobile_app_project/core/dependecy_injection/repositories.dart';
 import 'package:mobile_app_project/core/locatization/locale_cubit.dart';
 import 'package:mobile_app_project/core/locatization/material_fallback_delegate.dart';
 
+import 'package:mobile_app_project/core/notifications/notification_navigation.dart';
 import 'package:mobile_app_project/core/notifications/notification_service.dart';
 import 'package:mobile_app_project/core/routing/app_router.dart';
 import 'package:mobile_app_project/firebase_options.dart';
@@ -40,6 +41,8 @@ Future<void> main() async {
       FirebaseMessaging.instance,
       FirebaseFirestore.instance,
       FirebaseAuth.instance,
+      // Tapping a notification opens the routines hub.
+      onOpened: (data) => openHubFromNotification(appRouter),
     ).init();
   } on FirebaseException catch (e) {
     debugPrint('Firebase initialization failed: ${e.message}');

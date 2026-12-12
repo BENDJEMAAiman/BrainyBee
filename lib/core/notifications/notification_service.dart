@@ -35,7 +35,21 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 ///   <meta-data android:name="firebase_messaging_installation_id_enabled"
 ///              android:value="true" />
 class NotificationService {
-  NotificationService(this._messaging, this._firestore, this._auth);
+  NotificationService(
+    this._messaging,
+    this._firestore,
+    this._auth, {
+    this.onOpened,
+  });
+
+  /// Called when the user taps a notification (app in the background or
+  /// closed). It receives the message's `data`. The service does not know
+  /// about screens or routes: main.dart decides where to go.
+  final void Function(Map<String, dynamic> data)? onOpened;
+
+  /// Every device of the app joins this topic, so one message to the topic
+  /// reaches all of them (the same idea as `topic = 'Red'` in the lecture).
+  static const String defaultTopic = 'brainybee';
 
   final FirebaseMessaging _messaging;
   final FirebaseFirestore _firestore;
@@ -71,7 +85,35 @@ class NotificationService {
     // so we show it ourselves.
     FirebaseMessaging.onMessage.listen(_showInApp);
 
+    // The user tapped a notification while the app was in the background...
+    FirebaseMessaging.onMessageOpenedApp.listen(_handleOpened);
+
+    // ...or while the app was closed (the app was started by the tap).
+    unawaited(
+      _messaging.getInitialMessage().then((message) {
+        if (message != null) _handleOpened(message);
+      }),
+    );
+
     unawaited(_registerDevice());
+    unawaited(_subscribeToTopic());
+  }
+
+  Future<void> _subscribeToTopic() async {
+    try {
+      await _messaging.subscribeToTopic(defaultTopic);
+      debugPrint('FCM: subscribed to topic "$defaultTopic"');
+    } catch (e) {
+      debugPrint('FCM ERROR (subscribeToTopic): $e');
+    }
+  }
+
+  /// The extra `data` of a message (for example {"screen": "habits"}) tells
+  /// the app what to do when the notification is tapped.
+  void _handleOpened(RemoteMessage message) {
+    final screen = message.data['screen'];
+    debugPrint('FCM: notification opened, data.screen = $screen');
+    onOpened?.call(message.data);
   }
 
   Future<void> _registerDevice() async {
