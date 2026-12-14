@@ -7,7 +7,10 @@ import 'package:mobile_app_project/l10n/app_localizations.dart';
 /// The compact quote displayed inside the Hub hero card.
 /// It reads [QuoteCubit], so a BlocProvider<QuoteCubit> must exist above it.
 class DailyQuoteCard extends StatelessWidget {
-  const DailyQuoteCard({super.key});
+  const DailyQuoteCard({super.key, this.isCompact = false});
+
+  /// Smaller padding, icon and text for small screens.
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +18,10 @@ class DailyQuoteCard extends StatelessWidget {
       builder: (context, state) {
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          padding: EdgeInsets.symmetric(
+            horizontal: isCompact ? 7 : 10,
+            vertical: isCompact ? 6 : 9,
+          ),
           decoration: BoxDecoration(
             color: HubDesign.yellowSoft,
             borderRadius: BorderRadius.circular(13),
@@ -34,6 +40,7 @@ class DailyQuoteCard extends StatelessWidget {
         return _QuoteMessage(
           icon: Icons.format_quote_rounded,
           message: l10n.quoteLoading,
+          isCompact: isCompact,
           isLoading: true,
         );
 
@@ -44,6 +51,7 @@ class DailyQuoteCard extends StatelessWidget {
           child: _QuoteMessage(
             icon: Icons.cloud_off_rounded,
             message: l10n.quoteError,
+            isCompact: isCompact,
           ),
         );
 
@@ -52,12 +60,12 @@ class DailyQuoteCard extends StatelessWidget {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(
+            Icon(
               Icons.format_quote_rounded,
-              size: 18,
+              size: isCompact ? 14 : 18,
               color: HubDesign.yellowDark,
             ),
-            const SizedBox(width: 6),
+            SizedBox(width: isCompact ? 4 : 6),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,8 +74,8 @@ class DailyQuoteCard extends StatelessWidget {
                     quote.text,
                     maxLines: 4,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10,
+                    style: TextStyle(
+                      fontSize: isCompact ? 8.5 : 10,
                       height: 1.35,
                       fontWeight: FontWeight.w700,
                       color: HubDesign.text,
@@ -79,8 +87,8 @@ class DailyQuoteCard extends StatelessWidget {
                       '- ${quote.author}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 9,
+                      style: TextStyle(
+                        fontSize: isCompact ? 8 : 9,
                         color: HubDesign.secondary,
                       ),
                     ),
@@ -99,18 +107,20 @@ class _QuoteMessage extends StatelessWidget {
   const _QuoteMessage({
     required this.icon,
     required this.message,
+    required this.isCompact,
     this.isLoading = false,
   });
 
   final IconData icon;
   final String message;
   final bool isLoading;
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 17, color: HubDesign.yellowDark),
+        Icon(icon, size: isCompact ? 14 : 17, color: HubDesign.yellowDark),
         const SizedBox(width: 7),
         if (isLoading) ...[
           const SizedBox(
@@ -125,7 +135,10 @@ class _QuoteMessage extends StatelessWidget {
             message,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10, color: HubDesign.secondary),
+            style: TextStyle(
+              fontSize: isCompact ? 8.5 : 10,
+              color: HubDesign.secondary,
+            ),
           ),
         ),
       ],
